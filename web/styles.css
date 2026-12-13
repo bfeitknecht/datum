@@ -22,6 +22,7 @@
     --ink-faint: #8c8578;
     --rule: #16130f;
     --rule-soft: #c9c2b3;
+    --rule-faint: #ded8c9;
 
     --fluoro: #ff4b1f;
     --cobalt: #1b39d6;
@@ -1232,6 +1233,55 @@
     }
     .pager {
       grid-template-columns: 1fr;
+    }
+  }
+}
+
+@layer datum.components {
+  /* The week's diary strip: seven days to plan on, matching the ruled band in the book. */
+  .diary {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-block: 0 clamp(1rem, 2vw, 1.5rem);
+    border-block: 1px solid var(--rule-soft);
+  }
+
+  .diary__day {
+    min-height: clamp(3.5rem, 8vw, 5.5rem);
+    padding: 0.45rem 0.5rem;
+    border-left: 1px solid var(--rule-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(1.35rem - 1px),
+      var(--rule-faint) calc(1.35rem - 1px) 1.35rem
+    );
+    background-position: 0 1.7rem;
+  }
+
+  .diary__day:first-child {
+    border-left: 0;
+  }
+
+  .diary__name {
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .diary__date {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: var(--ink-soft);
+  }
+
+  @media (width < 640px) {
+    .diary {
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 }

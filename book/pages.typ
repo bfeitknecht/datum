@@ -8,13 +8,10 @@
 #import "week.typ": week-dates, spaced-label, chapter-ink
 #import "lib.typ": chaos-into-order
 
+// The page geometry itself lives in `main.typ`: a `set page` inside a function body only
+// reaches content inside that body, so per-page geometry has to be the document default
+// (or an explicit `page(...)` element). Only the type settings are set here.
 #let base-page(fill: paper) = {
-  set page(
-    width: page-width,
-    height: page-height,
-    margin: (top: margin-top, bottom: margin-bottom, left: margin-left, right: margin-right),
-    fill: fill,
-  )
   set text(font: sans, size: size-body, fill: ink, lang: "en")
   set par(leading: 0.66em)
   set par(justify: false)
@@ -32,16 +29,16 @@
 // ---------------------------------------------------------------------------
 // The cover: chaos on the left, order on the right, the title in between.
 
+// The cover: ink to the trim. It bleeds the same way the chapter openers do — a `place`
+// offset by the margin — rather than with a `page(margin: 0mm)`, which would leak its
+// geometry into every page after it.
 #let cover() = {
-  // No margins: the cover is ink to the trim, so the grid can be placed from absolute
-  // page coordinates rather than from the text block.
-  set page(width: page-width, height: page-height, margin: 0mm, fill: paper)
-  set text(font: sans, size: size-body, fill: ink, lang: "en")
+  base-page()
   set par(leading: 0.62em, justify: false)
 
   // Five full-bleed bands from the top edge to 168 mm, divided by a 15 mm measure grid
   // ruled in paper. A register test as much as a title.
-  place(left + top, dx: 0mm, dy: 0mm, box(width: page-width, height: 168mm, {
+  place(left + top, dx: -margin-left, dy: -margin-top, box(width: page-width, height: 168mm, {
     grid(
       columns: (1fr,) * 5,
       rows: (1fr,) * 11,
@@ -53,54 +50,52 @@
       )),
     )
   }))
-  place(left + top, dx: 0mm, dy: 0mm, box(width: page-width, height: 0.4mm, fill: ink))
-  place(left + top, dx: 0mm, dy: 166.8mm, box(width: page-width, height: 1.2mm, fill: ink))
+  place(left + top, dx: -margin-left, dy: -margin-top, box(width: page-width, height: 0.4mm, fill: ink))
+  place(left + top, dx: -margin-left, dy: 166.8mm - margin-top, box(width: page-width, height: 1.2mm, fill: ink))
 
-  // Title block, on the text grid.
-  place(left + top, dx: margin-left, dy: 182mm, block(width: page-width - margin-left - margin-right, {
+  // Title block, placed absolutely so it can never collide with the colophon.
+  place(left + top, dx: 0pt, dy: 158mm, block(width: 88mm, {
     text(font: mono, size: size-micro, weight: 500, tracking: 0.16em, fill: ink-soft, "A WEEKLY ALMANAC OF JAZZ HARMONY · 2027")
     v(3.5mm)
     linebreak()
-    text(font: serif, size: 56pt, weight: 900, tracking: -0.035em, fill: ink, [Chords])
+    text(font: serif, size: 52pt, weight: 900, tracking: -0.035em, fill: ink, [Chords])
     linebreak()
-    text(font: serif, size: 56pt, weight: 300, style: "italic", tracking: -0.03em, fill: ink-soft, [of 2027])
+    text(font: serif, size: 52pt, weight: 300, style: "italic", tracking: -0.03em, fill: ink-soft, [of 2027])
     v(6mm)
     linebreak()
     line(length: 100%, stroke: (paint: rule, thickness: heavy))
     v(3.5mm)
     linebreak()
-    text(font: sans, size: 10.5pt, fill: ink-soft, [
+    text(font: sans, size: 9.6pt, fill: ink-soft, [
       Fifty-two progressions, one per week, from the first ii–V–I to the last symmetrical
-      cycle. Each week is one page: the form, the voice leading, the analysis, one thing
-      to practise and one thing to hear.
+      cycle. Each week is one page: the form, the voice leading, the analysis, one thing to
+      practise, one thing to hear — and seven ruled days to write in.
     ])
   }))
 
-  // Colophon, set as a printer's slug across the foot.
+  // Colophon, set as a printer's slug at the foot.
   let slug(lines) = block({
     for (i, l) in lines.enumerate() {
       if i > 0 { linebreak() }
       text(font: mono, size: 6.2pt, tracking: 0.1em, fill: ink-soft, l)
     }
   })
-  place(left + top, dx: margin-left, dy: page-height - margin-bottom + 2mm, block(width: page-width - margin-left - margin-right, {
+  // Absolute too, so it cannot land on the blurb: 279 mm from the trim, 18 mm from the foot.
+  place(left + top, dx: 0pt, dy: 264mm, block(width: 100%, {
     grid(
       columns: (1fr, 1fr, 1fr),
       column-gutter: 4mm,
-      slug(("DATUM · EDITION 01", "SET IN FRAUNCES, INTER,", "JETBRAINS MONO", "PRINTED A4 PORTRAIT")),
+      slug(("DATUM · EDITION 01", "SET IN FRAUNCES, INTER", "JETBRAINS MONO", "PRINTED A4 PORTRAIT")),
       slug(("52 WEEKS", "7 CHAPTERS", "5 SPOT INKS", "1 PAGE PER WEEK")),
       align(right + top, slug(("SET IN TYPST", "FROM ONE SET OF RECORDS", "THE SAME BOOK ON SCREEN"))),
     )
   }))
 }
 
-// ---------------------------------------------------------------------------
-// Front matter
-
 #let title-page() = {
   base-page()
   furniture(folio: 1)
-  v(40mm)
+  v(42mm)
   text(font: mono, size: size-micro, weight: 500, tracking: 0.16em, fill: ink-soft, "DATUM · 2027")
   v(4mm)
   linebreak()
@@ -112,11 +107,18 @@
   line(length: 42mm, stroke: (paint: rule, thickness: heavy))
   v(6mm)
   linebreak()
-  text(font: sans, size: 10.5pt, fill: ink-soft, [
-    A week-by-week course in jazz harmony, written for players who already read chord symbols
-    and want to know why they work. One progression to a page: its form, its voice leading,
-    its analysis, one exercise, and what to listen to.
-  ])
+  // A 78 mm measure: the same line length the week pages use, so the book has one voice.
+  block(width: 78mm, text(font: sans, size: 10pt, fill: ink-soft, [
+    A week-by-week course in jazz harmony, written for players who already read chord
+    symbols and want to know why they work. One progression to a page: its form, its
+    voice leading, its analysis, one exercise, and what to listen to.
+  ]))
+  v(5mm)
+  linebreak()
+  block(width: 78mm, text(font: sans, size: 9pt, fill: ink-soft, [
+    It is also a calendar. Every week page carries the seven days of that week, ruled and
+    blank, for your own dates; two planner spreads at the front give the whole year.
+  ]))
   place(bottom + left, dx: 0pt, dy: 8mm, text(font: mono, size: 6.4pt, tracking: 0.1em, fill: ink-faint, [
     FIRST EDITION · 2027 · PRINTED AND SCREEN EDITIONS FROM ONE SOURCE
   ]))
@@ -129,7 +131,8 @@
   v(5mm)
   text(font: sans, size: 9.4pt, fill: ink-soft, [
     Every week is one page, and every page has the same seven parts. Learn the order once and
-    you can read any week in thirty seconds and then spend the week on the music.
+    you can read any week in thirty seconds and then spend the week on the music. Under the
+    title, each week also carries its own diary strip: seven days, with room to write.
   ])
   v(7mm)
 
@@ -157,6 +160,16 @@
   item(6, [Practice], [One instruction, not a syllabus. Do it for the week and stop.])
   v(4mm)
   item(7, [Listen], [Two or three records. Prefer the earliest recording of a tune: the harmony is usually clearest before it has been reharmonised by everyone.])
+  v(6mm)
+  line(length: 100%, stroke: (paint: rule, thickness: heavy))
+  v(3mm)
+  text(font: sans, size: 9.2pt, weight: 600, fill: ink, [And the week itself])
+  linebreak()
+  text(font: sans, size: 9pt, fill: ink-soft, [
+    The strip under the thesis is yours. Each column is a day of that week, dated, with
+    room underneath for the gig, the lesson, the thing you meant to practise. The year
+    planner at the front does the same job for the whole calendar.
+  ])
 
   v(6mm)
   line(length: 100%, stroke: (paint: rule-soft, thickness: hair))
@@ -168,42 +181,40 @@
 
 #let map-page(weeks) = {
   base-page()
-  furniture(running: "The map", folio: 3)
+  furniture(running: "The map", folio: 5)
   text(font: sans, size: 22pt, weight: 500, tracking: -0.01em, fill: ink, [The map])
-  v(4mm)
-  text(font: sans, size: 9.4pt, fill: ink-soft, [
-    The year is in seven chapters. Each chapter owns a spot ink; the ink of a week's page is the
-    fastest way to know where you are.
-  ])
-  v(7mm)
+  v(5mm)
+  block(width: 124mm, text(font: sans, size: 9.4pt, fill: ink-soft, [
+    The year is in seven chapters. Each chapter owns a spot ink; the ink of a week's page is
+    the fastest way to know where you are.
+  ]))
+  v(9mm)
 
-  // Two columns of chapter blocks, so the list fits one page and reads as an index.
-  let cells = ()
-  for ch in chapters {
+  // Seven rows, one per chapter: ink chip, name and subtitle, and where it sits in the year.
+  // A list, not a grid — the chapter names are the only thing worth scanning here.
+  for (i, ch) in chapters.enumerate() {
     let ink = inks.at(calc.rem(ch.n - 1, inks.len()))
     let ws = weeks.filter(w => w.chapter == ch.n)
-    cells.push(block(width: 100%, breakable: false, {
-      box(width: 100%, height: 1.6mm, fill: ink)
-      v(1.6mm)
-      linebreak()
-      grid(
-        columns: (1fr, auto),
-        align: horizon,
-        text(font: mono, size: size-micro, weight: 500, tracking: 0.12em, fill: ink-soft, "CHAPTER " + pad2(ch.n)),
-        text(font: mono, size: size-micro, weight: 500, tracking: 0.06em, fill: ink-faint, str(ws.first().at("n")) + "–" + str(ws.last().at("n"))),
-      )
-      v(1mm)
-      linebreak()
-      text(font: serif, size: 14pt, weight: 600, tracking: -0.01em, fill: ink, ch.name)
-      v(0.8mm)
-      linebreak()
-      text(font: sans, size: 8pt, fill: ink-soft, ch.subtitle)
-      v(1.4mm)
-      linebreak()
-      text(font: sans, size: 7.6pt, fill: ink-faint, ws.map(w => w.at("title")).join("  ·  "))
-    }))
+    if i > 0 { v(2.8mm) }
+    linebreak()
+    grid(
+      columns: (5mm, 1fr, 32mm),
+      column-gutter: 5mm,
+      align: top,
+      box(width: 5mm, height: 5mm, fill: ink),
+      {
+        text(font: serif, size: 17pt, weight: 600, tracking: -0.012em, fill: ink, ch.name)
+        h(3.2mm)
+        text(font: serif, size: 10pt, weight: 300, style: "italic", fill: ink-faint, ch.subtitle)
+        v(1.8mm)
+        linebreak()
+        text(font: sans, size: 7.4pt, fill: ink-soft, ws.map(w => w.at("title")).join("  ·  "))
+      },
+      align(right + top, {
+        text(font: mono, size: 6.2pt, weight: 500, tracking: 0.1em, fill: ink-soft, "CHAPTER " + pad2(ch.n) + "  ·  WEEKS " + pad2(ws.first().at("n")) + "–" + pad2(ws.last().at("n")))
+      }),
+    )
   }
-  grid(columns: (1fr, 1fr), column-gutter: 8mm, row-gutter: 7mm, ..cells)
 }
 
 #let chapter-opener(ch, folio: none) = {
@@ -245,4 +256,88 @@
     set par(justify: false)
     text(font: sans, size: 8.8pt, fill: ink, caps("Note") + "  " + ch.note)
   })
+}
+
+// ---------------------------------------------------------------------------
+// The year at a glance: six months to a page, every day a cell big enough to write in,
+// and a ruled notes block at the foot. This is the page you plan the year on.
+
+#let month-name = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+#let month-grid(year, month) = {
+  let first = datetime(year: year, month: month, day: 1)
+  // Monday-first offset: `weekday()` is 1 for Sunday.
+  let lead = calc.rem(first.weekday() + 5, 7)
+  let last = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31).at(month - 1)
+  let days = range(1, last + 1)
+  set text(font: mono, size: 5.6pt, weight: 500)
+  block(width: 100%, {
+    text(font: serif, size: 11pt, weight: 700, tracking: -0.01em, fill: ink, month-name.at(month - 1))
+    v(1.6mm)
+    grid(
+      columns: (1fr,) * 7,
+      rows: (2.8mm,) + (8.8mm,) * 6,
+      stroke: hair + rule-soft,
+      ..("M", "T", "W", "T", "F", "S", "S").map(d => align(center + horizon, text(fill: ink-faint, d))),
+      ..range(0, lead).map(_ => box()),
+      ..days.map(d => {
+        let date = datetime(year: year, month: month, day: d)
+        let w = calc.floor((date - datetime(year: 2027, month: 1, day: 4)).days() / 7) + 1
+        box(width: 100%, height: 100%, {
+          place(top + left, dx: 0.9mm, dy: 0.7mm, text(fill: ink-soft, str(d)))
+          if w >= 1 and w <= 52 {
+            place(bottom + right, dx: -0.7mm, dy: -0.6mm, text(size: 4.2pt, fill: ink-faint, "W" + pad2(w)))
+          }
+        })
+      }),
+    )
+  })
+}
+
+#let planner-part(months, running: "The year", folio: none, note: "") = {
+  base-page()
+  furniture(running: running, folio: folio)
+  text(font: sans, size: 22pt, weight: 500, tracking: -0.01em, fill: ink, [The year])
+  v(5mm)
+  block(width: 124mm, text(font: sans, size: 9.4pt, fill: ink-soft, note))
+  v(7mm)
+  grid(
+    columns: (1fr,) * 3,
+    rows: (auto,) * 2,
+    column-gutter: 7mm,
+    row-gutter: 7mm,
+    ..months.map(m => month-grid(2027, m)),
+  )
+  // Notes: ruled by hand-width, for the appointments that have no chord.
+  v(6mm)
+  line(length: 100%, stroke: (paint: rule, thickness: heavy))
+  v(2mm)
+  text(font: mono, size: size-micro, weight: 500, tracking: 0.14em, fill: ink-soft, "NOTES")
+  v(3mm)
+  for i in range(0, 6) {
+    line(length: 100%, stroke: (paint: rule-soft, thickness: hair))
+    if i < 5 { v(5.4mm) }
+  }
+}
+
+#let planner() = {
+  planner-part(
+    range(1, 7),
+    running: "The year · January–June",
+    folio: 3,
+    note: [
+      Twelve months, every day ruled. The small grey number in the corner of a day is its
+      chord week, so you can find a week from a date: week 1 begins Monday 4 January.
+    ],
+  )
+  pagebreak()
+  planner-part(
+    range(7, 13),
+    running: "The year · July–December",
+    folio: 4,
+    note: [
+      Weeks 27 to 52. Week 53 does not exist in 2027: the year closes on Friday 31
+      December, in the last days of week 52.
+    ],
+  )
 }

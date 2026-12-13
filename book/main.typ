@@ -10,18 +10,30 @@
 #import "pages.typ": *
 
 #set document(title: "Datum — Chords of 2027", author: "Datum")
-#set page(width: page-width, height: page-height, margin: 0pt, fill: paper)
+#set page(
+  width: page-width,
+  height: page-height,
+  margin: (top: margin-top, bottom: margin-bottom, left: margin-left, right: margin-right),
+  fill: paper,
+)
 #set text(font: sans, size: size-body, fill: ink, lang: "en")
 #set par(leading: 0.66em)
 
+// The page geometry is the document default, so every page is laid out explicitly.
 #cover()
+#pagebreak()
 #title-page()
+#pagebreak()
 #how-to-read()
+#pagebreak()
+#planner()
+#pagebreak()
 #map-page(all-weeks)
+
 
 #{
   let last = 0
-  let pn = 5
+  let pn = 7
   for i in range(0, 52) {
     let w = all-weeks.at(i)
     if w.chapter != last {

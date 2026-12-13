@@ -15,16 +15,26 @@
 #let chapter-ink(ch) = inks.at(calc.rem(ch - 1, inks.len()))
 
 // Mon 4 Jan 2027 is the Monday of ISO week 1.
-#let week-dates(n) = {
+#let week-days(n) = {
   let monday = datetime(year: 2027, month: 1, day: 4) + duration(days: 7 * (n - 1))
-  let sunday = monday + duration(days: 6)
-  let months = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-  let short(d, with-month) = {
-    let mon = months.at(d.month() - 1)
-    if with-month { mon + " " + str(d.day()) } else { str(d.day()) }
-  }
-  (short(monday, true), short(sunday, monday.month() != sunday.month()))
+  range(0, 7).map(i => monday + duration(days: i))
 }
+
+#let months-short = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+#let days-long = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+// "Jan 4 – 10 2027", or "Dec 27 – Jan 2 2027" when the week crosses into the new year.
+#let week-dates(n) = {
+  let days = week-days(n)
+  let mon = days.at(0)
+  let sun = days.at(6)
+  let a = months-short.at(mon.month() - 1) + " " + str(mon.day())
+  let b = months-short.at(sun.month() - 1) + " " + str(sun.day())
+  (a, b)
+}
+
+// Two digits, for the calendar cells.
+#let dd(d) = pad2(d.day())
 
 #let spaced-label(body, color: ink-soft) = text(
   font: mono,
@@ -137,6 +147,66 @@
   pad(left: rail-width + gutter, body)
 })
 
+// Fit a head and a tail into the text block, then share the slack between the tail's gaps.
+// The tail is measured once per candidate squeeze (at most eight times, and usually once);
+// the leftover is handed out arithmetically, since `v(x)` adds exactly x. Measuring the
+// stack repeatedly is the one expensive thing in this file — a bisection here once took
+// five minutes for one book.
+#let fit-page(head, tail, room-clear: 13mm, gaps: 6, band: none, band-min: 11mm, band-gap: 5mm, band-max: 24mm) = layout(size => {
+  let head-h = measure(head, width: size.width).height
+  // Layout once with the smallest useful diary strip, so a dense week is fitted against a
+  // strip that is guaranteed to fit; any room left over then makes the strip taller.
+  let room = size.height - head-h - room-clear - band-gap - band-min
+
+  let ks = (1.0, 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60)
+  let chosen = ks.last()
+  for k in ks {
+    if measure(tail(k), width: size.width).height <= room {
+      chosen = k
+      break
+    }
+  }
+
+  let need = measure(tail(chosen), width: size.width).height
+  let slack = calc.max(0pt, room - need)
+  let band-h = calc.min(band-max, band-min + slack)
+  // Whatever is still spare after the taller strip goes into the six gaps. A short week
+  // should look spare, not stretched.
+  let extra = calc.min(calc.max(0pt, slack - (band-h - band-min)), 84mm) / gaps
+
+  block(width: size.width, height: size.height, {
+    head
+    if band != none {
+      v(band-gap)
+      band(band-h)
+    }
+    tail(chosen, extra: extra)
+  })
+})
+
+// The calendar band: the week as a diary, Monday to Sunday across the full measure. Each
+// column carries its day and date at the top and blank space below to write into; the
+// hairlines are printed light on purpose, so your pen dominates the page.
+#let calendar(w, ink: ink, height: 18mm) = {
+  let days = week-days(w.n)
+  let labels = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
+  block(width: 100%, {
+    set text(font: mono, size: 5.8pt, weight: 500, tracking: 0.04em)
+    grid(
+      columns: (1fr,) * 7,
+      rows: (auto, height),
+      stroke: (left: hair + rule-soft),
+      ..days.enumerate().map(((i, d)) => align(left + bottom, pad(left: 1.4mm, bottom: 1.2mm, {
+        text(fill: ink-faint, labels.at(i))
+        h(1mm)
+        text(fill: ink-soft, str(d.day()))
+      }))),
+      ..range(0, 7).map(_ => box(width: 100%, height: 100%)),
+    )
+    line(length: 100%, stroke: (paint: rule-soft, thickness: hair))
+  })
+}
+
 #let week-page(w, page-number: none) = {
   let ink = chapter-ink(w.chapter)
   let (d1, d2) = week-dates(w.n)
@@ -153,7 +223,8 @@
   place(left + top, dx: -margin-left, dy: -margin-top, box(width: 3.5mm, height: page-height, fill: overprint(ink, amount: 15%)))
   place(left + bottom, dx: -margin-left, dy: 0pt, box(width: 3.5mm, height: 26mm, fill: ink))
 
-  // 1. Head
+  // 1. Head. The rail carries the week number, the dates and — below the rule — the
+  //    calendar: one cell per day, ruled, for writing on.
   let rail = block({
     text(font: mono, size: size-micro, weight: 500, tracking: 0.14em, fill: ink-faint, "WEEK")
     v(1mm)
@@ -250,42 +321,18 @@
     rail-row([Listen], text(font: sans, size: size-small, fill: ink-soft, w.listen))
   }
 
-  // Measure, shrink if needed, then spend any remaining slack on the gaps.
-  //
-  // The tail is measured once per candidate squeeze (at most eight times, and usually
-  // once); the leftover is then handed to the six vertical gaps arithmetically, so a
-  // short week fills its page without another round of measurement — which is the one
-  // expensive thing in this file.
-  layout(size => {
-    let head-h = measure(head-row, width: size.width).height
-    let room = size.height - head-h - footer-room
-
-    let ks = (1.0, 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72)
-    let chosen = ks.last()
-    for k in ks {
-      if measure(tail(k), width: size.width).height <= room {
-        chosen = k
-        break
-      }
-    }
-
-    let need = measure(tail(chosen), width: size.width).height
-    let gaps = 6
-    // `v(x)` adds exactly x, so the slack can be split without measuring again. Cap it:
-    // a two-chord week should look spare, not stretched.
-    let extra = calc.min(calc.max(0pt, room - need), 84mm) / gaps
-
-    // The box is exactly the text block tall, head included: a week is one page, always.
-    block(width: size.width, height: size.height, {
-      head-row
-      tail(chosen, extra: extra)
-    })
-  })
+  // The head is the title block; the diary strip under it is the one part of the page that
+  // is the owner's rather than the author's, and it takes its height from the slack the
+  // editorial page leaves behind.
+  fit-page(head-row, tail, room-clear: footer-room, gaps: 6, band: h => calendar(w, ink: ink, height: h))
 
   // Furniture
   place(bottom + left, dx: 0pt, dy: 7.5mm, text(font: mono, size: size-micro, weight: 500, tracking: 0.1em, fill: ink-faint, caps("Datum · Chords of 2027")))
   if page-number != none {
     place(bottom + right, dx: 0pt, dy: 7.5mm, text(font: serif, size: size-small, weight: 500, fill: ink-soft, str(page-number)))
   }
-  place(bottom + right, dx: 0pt, dy: -8mm, align(right, box(width: 26mm, height: 0.6mm, fill: overprint(ink, amount: 35%))))
+  // A small ink square in the bottom margin, beside the folio: the chapter colour, carried
+  // to the foot. It sits in the margin, not on the text block, so long weeks cannot run
+  // into it.
+  place(bottom + right, dx: -14mm, dy: 7.2mm, box(width: 2.6mm, height: 2.6mm, fill: ink))
 }

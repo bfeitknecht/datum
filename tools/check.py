@@ -45,12 +45,26 @@ def check_files() -> None:
     weeks = sorted((PUBLIC / "weeks").glob("*.html"))
     if len(weeks) != 52:
         fail(f"expected 52 week pages, found {len(weeks)}")
+    # Front matter: cover, title, how to read, the year planner (two pages), the map.
+    # Then seven chapter openers and 52 weeks.
+    front_matter = 1 + 1 + 1 + 2 + 1
+    expected = front_matter + 7 + 52
     pages = sorted((PUBLIC / "pages").glob("*.webp"))
-    if len(pages) != 63:
-        fail(f"expected 63 facsimile pages, found {len(pages)}")
+    if len(pages) != expected:
+        fail(f"expected {expected} facsimile pages, found {len(pages)}")
     fonts = list((PUBLIC / "fonts").glob("*.woff2"))
     if len(fonts) < 10:
         fail(f"expected the woff2 set, found {len(fonts)}")
+
+
+def check_calendar() -> None:
+    """Every week page must offer the writable diary strip, in print and on screen."""
+    if not (PUBLIC / "datum.pdf").exists():
+        fail("missing datum.pdf")
+    for html in sorted((PUBLIC / "weeks").glob("*.html")):
+        if 'class="diary"' not in html.read_text():
+            fail(f"{html.name} has no diary strip")
+            break
 
 
 def check_links() -> None:
@@ -100,6 +114,7 @@ def check_prose() -> None:
 
 def main() -> int:
     check_files()
+    check_calendar()
     check_links()
     check_classes()
     check_prose()

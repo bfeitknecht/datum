@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
@@ -208,6 +209,7 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
       <p class="deck">{esc(w["subtitle"])}</p>
     </div>
   </header>
+  {diary(w)}
   <dl class="spec-strip">{spec_html}</dl>
   {bars(w["chords"], per_row)}
   {numerals}
@@ -217,6 +219,24 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
   {open_link}
   {"".join(pager)}
 </article>"""
+
+
+# The book gives every week seven ruled days to write in; the screen edition has to offer
+# the same thing, or the two editions stop being the same book.
+DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+
+def week_days(n: int) -> list[datetime.date]:
+    return [date(2027, 1, 4) + timedelta(days=7 * (n - 1) + i) for i in range(7)]
+
+
+def diary(w: dict) -> str:
+    cells = "".join(
+        f'<div class="diary__day"><span class="diary__name">{DAY_NAMES[i]}</span>'
+        f'<span class="diary__date">{d.day}</span></div>'
+        for i, d in enumerate(week_days(w["n"]))
+    )
+    return f'<section class="diary" aria-label="This week, to plan">{cells}</section>'
 
 
 def week_card(w: dict, here: str = "") -> str:
