@@ -17,6 +17,7 @@
   )
   set text(font: sans, size: size-body, fill: ink, lang: "en")
   set par(leading: 0.66em)
+  set par(justify: false)
 }
 
 #let furniture(running: none, folio: none) = {
@@ -32,55 +33,64 @@
 // The cover: chaos on the left, order on the right, the title in between.
 
 #let cover() = {
-  base-page()
-  set par(leading: 0.62em)
+  // No margins: the cover is ink to the trim, so the grid can be placed from absolute
+  // page coordinates rather than from the text block.
+  set page(width: page-width, height: page-height, margin: 0mm, fill: paper)
+  set text(font: sans, size: size-body, fill: ink, lang: "en")
+  set par(leading: 0.62em, justify: false)
 
-  // Bleed bands of the five spot inks along the bottom, printed as overprints.
-  place(bottom + left, dx: -margin-left, dy: margin-bottom - 2mm, box(width: page-width, height: 46mm, {
-    let w = page-width / 5
-    for (i, c) in inks.enumerate() {
-      place(left + top, dx: i * w, dy: 0pt, box(width: w, height: 46mm, fill: overprint(c, amount: 35%)))
-    }
+  // Five full-bleed bands from the top edge to 168 mm, divided by a 15 mm measure grid
+  // ruled in paper. A register test as much as a title.
+  place(left + top, dx: 0mm, dy: 0mm, box(width: page-width, height: 168mm, {
+    grid(
+      columns: (1fr,) * 5,
+      rows: (1fr,) * 11,
+      stroke: 0.3pt + paper.transparentize(45%),
+      ..range(0, 55).map(i => box(
+        width: 100%,
+        height: 100%,
+        fill: overprint(inks.at(calc.rem(i, 5)), amount: 34%),
+      )),
+    )
+  }))
+  place(left + top, dx: 0mm, dy: 0mm, box(width: page-width, height: 0.4mm, fill: ink))
+  place(left + top, dx: 0mm, dy: 166.8mm, box(width: page-width, height: 1.2mm, fill: ink))
+
+  // Title block, on the text grid.
+  place(left + top, dx: margin-left, dy: 182mm, block(width: page-width - margin-left - margin-right, {
+    text(font: mono, size: size-micro, weight: 500, tracking: 0.16em, fill: ink-soft, "A WEEKLY ALMANAC OF JAZZ HARMONY · 2027")
+    v(3.5mm)
+    linebreak()
+    text(font: serif, size: 56pt, weight: 900, tracking: -0.035em, fill: ink, [Chords])
+    linebreak()
+    text(font: serif, size: 56pt, weight: 300, style: "italic", tracking: -0.03em, fill: ink-soft, [of 2027])
+    v(6mm)
+    linebreak()
+    line(length: 100%, stroke: (paint: rule, thickness: heavy))
+    v(3.5mm)
+    linebreak()
+    text(font: sans, size: 10.5pt, fill: ink-soft, [
+      Fifty-two progressions, one per week, from the first ii–V–I to the last symmetrical
+      cycle. Each week is one page: the form, the voice leading, the analysis, one thing
+      to practise and one thing to hear.
+    ])
   }))
 
-  // The knot: chance on the left, a ruled lattice on the right.
-  v(6mm)
-  chaos-into-order(height: 96mm, seed: 31)
-  v(6mm)
-
-  // Title.
-  text(font: mono, size: size-micro, weight: 500, tracking: 0.16em, fill: ink-soft, "A WEEKLY ALMANAC OF JAZZ HARMONY · 2027")
-  v(2mm)
-  linebreak()
-  text(font: serif, size: 46pt, weight: 900, tracking: -0.035em, fill: ink, [Chords])
-  linebreak()
-  text(font: serif, size: 46pt, weight: 300, style: "italic", tracking: -0.03em, fill: ink-soft, [of 2027])
-  v(5mm)
-  linebreak()
-  line(length: 100%, stroke: (paint: rule, thickness: heavy))
-  v(3mm)
-  linebreak()
-  text(font: sans, size: 10pt, fill: ink-soft, [
-    Fifty-two progressions, one per week, from the first ii–V–I to the last symmetrical cycle.
-    Printed in portrait A4; also an interactive edition, where every page turns and every
-    chord can be sounded.
-  ])
-
-  // Colophon.
-  place(bottom + left, dx: 0pt, dy: 6mm, block(width: 100%, {
-    grid(columns: (1fr, 1fr, 1fr), column-gutter: 4mm, {
-      text(font: mono, size: 6.2pt, tracking: 0.1em, fill: ink-soft, [
-        DATUM · EDITION 01\nSET IN FRAUNCES, INTER,\nJETBRAINS MONO\nPRINTED A4 PORTRAIT
-      ])
-    }, {
-      text(font: mono, size: 6.2pt, tracking: 0.1em, fill: ink-soft, [
-        52 WEEKS\n7 CHAPTERS\n5 SPOT INKS\n1 PAGE PER WEEK
-      ])
-    }, align(right + top, {
-      par(justify: false, text(font: mono, size: 6.2pt, tracking: 0.1em, fill: ink-soft, [
-        TYPESET IN TYPST\nWITH THE THYME PACKAGE\nBUILT AS A STATIC SITE
-      ]))
-    }))
+  // Colophon, set as a printer's slug across the foot.
+  let slug(lines) = block({
+    for (i, l) in lines.enumerate() {
+      if i > 0 { linebreak() }
+      text(font: mono, size: 6.2pt, tracking: 0.1em, fill: ink-soft, l)
+    }
+  })
+  place(left + top, dx: margin-left, dy: page-height - margin-bottom + 2mm, block(width: page-width - margin-left - margin-right, {
+    grid(
+      columns: (1fr, 1fr, 1fr),
+      column-gutter: 4mm,
+      slug(("DATUM · EDITION 01", "SET IN FRAUNCES, INTER,", "JETBRAINS MONO", "PRINTED A4 PORTRAIT")),
+      slug(("52 WEEKS", "7 CHAPTERS", "5 SPOT INKS", "1 PAGE PER WEEK")),
+      align(right + top, slug(("SET IN TYPST", "FROM ONE SET OF RECORDS", "THE SAME BOOK ON SCREEN"))),
+    )
   }))
 }
 
