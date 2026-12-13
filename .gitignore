@@ -1,0 +1,11 @@
+# Build output
+build/
+public/
+# Local toolchain (see tools/bootstrap.sh)
+.venv/
+.cache/
+# OS noise
+.DS_Store
+
+# Rendered review artefacts
+build/scratch/

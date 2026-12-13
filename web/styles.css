@@ -1,0 +1,1237 @@
+/* datum/web/styles.css — the print design, translated to the screen.
+ *
+ * The book is a paper object; the site is a reader for it. The design decisions are the
+ * same: warm stock, five spot inks cycling by chapter, a serif for display, a grotesk for
+ * text, a mono for anything that is a sign rather than a sentence, hairlines, and a
+ * visible grid.
+ *
+ * Rules are in layers so thyme's own styles can be overridden without specificity games.
+ */
+
+@layer datum.reset, datum.type, datum.layout, datum.components, datum.util, datum.reader;
+
+/* ---------------------------------------------------------------------------
+ * Tokens — the same values as book/theme.typ
+ */
+@layer datum.reset {
+  :root {
+    --paper: #f2eee5;
+    --paper-deep: #e9e3d6;
+    --ink: #16130f;
+    --ink-soft: #4a453d;
+    --ink-faint: #8c8578;
+    --rule: #16130f;
+    --rule-soft: #c9c2b3;
+
+    --fluoro: #ff4b1f;
+    --cobalt: #1b39d6;
+    --sun: #f2c230;
+    --mint: #5cc8a0;
+    --pink: #f27da8;
+
+    /* the chapter ink in use; set on <body> data-chapter, or per section */
+    --ink-spot: var(--fluoro);
+
+    --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --measure: 40rem;
+    --gutter: clamp(1.1rem, 4vw, 2.5rem);
+    --rail: 6.5rem;
+
+    color-scheme: light;
+  }
+
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-300.woff2") format("woff2");
+    font-weight: 300;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-600.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-900.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-600.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Inter";
+    src: url("fonts/inter-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/jetbrains-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/jetbrains-mono-500.woff2") format("woff2");
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("fonts/jetbrains-mono-700.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--paper-deep);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: clamp(15px, 0.55vw + 13.4px, 17px);
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  /* Chapter inks on the page and on any section that carries `data-chapter`. */
+  [data-chapter="1"] {
+    --ink-spot: var(--fluoro);
+  }
+  [data-chapter="2"] {
+    --ink-spot: var(--cobalt);
+  }
+  [data-chapter="3"] {
+    --ink-spot: var(--sun);
+  }
+  [data-chapter="4"] {
+    --ink-spot: var(--mint);
+  }
+  [data-chapter="5"] {
+    --ink-spot: var(--pink);
+  }
+  [data-chapter="6"] {
+    --ink-spot: var(--cobalt);
+  }
+  [data-chapter="7"] {
+    --ink-spot: var(--fluoro);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--ink-spot) 28%, transparent);
+    color: var(--ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink-spot);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Type
+ */
+@layer datum.type {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--serif);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.06;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 4.4rem);
+    font-weight: 900;
+  }
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+  }
+  h3 {
+    font-size: 1.125rem;
+    font-family: var(--sans);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  p {
+    margin: 0;
+    max-width: var(--measure);
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+  a:hover {
+    text-decoration-color: var(--ink-spot);
+    text-decoration-thickness: 2px;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  /* Sign type: anything that labels rather than speaks. */
+  .label,
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    letter-spacing: 0.01em;
+  }
+
+  .deck {
+    font-family: var(--serif);
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(1.15rem, 2.2vw, 1.5rem);
+    line-height: 1.3;
+    color: var(--ink-soft);
+    max-width: var(--measure);
+    text-wrap: balance;
+  }
+
+  .lede {
+    font-size: 1.06rem;
+    color: var(--ink-soft);
+    max-width: var(--measure);
+  }
+
+  .muted {
+    color: var(--ink-soft);
+  }
+  .faint {
+    color: var(--ink-faint);
+  }
+
+  .small {
+    font-size: 0.875rem;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Layout
+ */
+@layer datum.layout {
+  .wrap {
+    width: min(100% - 2 * var(--gutter), 72rem);
+    margin-inline: auto;
+  }
+
+  .rule {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 0;
+  }
+  .rule--heavy {
+    border-top-width: 1.6px;
+  }
+  .rule--soft {
+    border-top-color: var(--rule-soft);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--s, 1rem);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s, 0.75rem);
+  }
+
+  .between {
+    justify-content: space-between;
+  }
+
+  .site-head {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in oklab, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px) saturate(1.2);
+    border-bottom: 1px solid color-mix(in oklab, var(--rule) 18%, transparent);
+  }
+
+  .site-head__inner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.25rem;
+  }
+
+  .wordmark {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .wordmark span {
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .site-nav a {
+    padding: 0.4rem 0.6rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+    border-radius: 2px;
+  }
+  .site-nav a:hover,
+  .site-nav a[aria-current="page"] {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--ink-spot) 12%, transparent);
+  }
+
+  .site-foot {
+    margin-top: clamp(3rem, 8vw, 6rem);
+    border-top: 1.6px solid var(--rule);
+    padding-block: 1.5rem 3rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .site-foot .row {
+    gap: 1.5rem;
+  }
+
+
+  /* Week pages ----------------------------------------------------------- */
+  html:has(.week-page) {
+    background: var(--paper);
+  }
+  .week-page .site-head {
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .week-page :is(h1, h2) {
+    text-wrap: balance;
+  }
+
+  .week {
+    padding-block: clamp(1.75rem, 4vw, 3rem) 2rem;
+  }
+
+  .week-head {
+    display: grid;
+    grid-template-columns: var(--rail) 1fr;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    align-items: start;
+    padding-bottom: 1.25rem;
+  }
+
+  .week-head__num {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(2.6rem, 6vw, 4.25rem);
+    line-height: 0.8;
+    letter-spacing: -0.045em;
+    color: var(--ink-spot);
+  }
+
+  .week-head__dates {
+    margin-top: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .week-head__chapter {
+    margin: 0 0 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-spot);
+  }
+
+  .week-head h1 {
+    font-family: var(--serif);
+    font-size: clamp(1.9rem, 4.4vw, 3rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    margin: 0;
+  }
+
+  .week-head .deck {
+    margin-top: 0.5rem;
+  }
+
+  p.numerals {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+    margin: 0 0 1.25rem;
+  }
+
+  .prose {
+    max-width: var(--measure);
+    padding-block: clamp(1.75rem, 5vw, 3rem);
+  }
+  .prose h2 {
+    margin-top: 2rem;
+  }
+  .prose .spec-strip {
+    margin-top: 1.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+  }
+  .prose .row {
+    margin-top: 1.5rem;
+  }
+
+  .stack-row,
+  .btn--big {
+    gap: 0.6rem;
+  }
+  .btn--big {
+    padding: 0.75rem 1.1rem;
+  }
+
+  /* print */
+  @media print {
+    html,
+    body {
+      background: #fff;
+    }
+    .site-head,
+    .site-foot,
+    .reader {
+      display: none !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Components — cover, map, week list, week text
+ */
+@layer datum.components {
+  /* Hero -------------------------------------------------------------- */
+  .hero {
+    padding-block: clamp(2.5rem, 7vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .hero__eyebrow {
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 {
+    max-width: 20ch;
+  }
+
+  .hero h1 em {
+    display: block;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink-soft);
+  }
+
+  .hero__deck {
+    margin-top: 1.5rem;
+  }
+
+  .hero__rule {
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  .hero__meta {
+    margin-top: 0.9rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+  }
+
+  /* The five inks as a printed band. */
+  .ink-band {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    height: 0.5rem;
+  }
+  .ink-band span {
+    display: block;
+  }
+
+  /* The "chaos into order" graphic: dots on the left, a lattice on the right. */
+  .chaos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    margin-block: clamp(1.5rem, 4vw, 2.75rem);
+    height: clamp(150px, 24vw, 240px);
+  }
+
+  .chaos__knot {
+    position: relative;
+    border: 1px solid var(--rule-soft);
+    overflow: hidden;
+    /* measure paper: a 5 mm grid, as on the week pages */
+    background-image:
+      repeating-linear-gradient(0deg, color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px, transparent 1px 5mm),
+      repeating-linear-gradient(90deg, color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px, transparent 1px 5mm);
+  }
+
+  .chaos__knot i {
+    position: absolute;
+    display: block;
+    background: color-mix(in oklab, var(--ink-spot) 55%, transparent);
+    mix-blend-mode: multiply;
+  }
+  .chaos__knot i:nth-child(3n) {
+    border-radius: 50%;
+    background: color-mix(in oklab, var(--cobalt) 55%, transparent);
+  }
+  .chaos__knot i:nth-child(4n) {
+    background: color-mix(in oklab, var(--fluoro) 55%, transparent);
+  }
+
+  .chaos__lattice {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 0.25rem;
+    border: 1px solid var(--rule-soft);
+    padding: 0.25rem;
+    overflow: hidden;
+  }
+  .chaos__lattice i {
+    display: block;
+    border: 1px solid var(--rule-soft);
+  }
+  .chaos__lattice i.on {
+    background: var(--ink-spot);
+    border-color: transparent;
+  }
+
+  /* Chapter list ------------------------------------------------------ */
+  .chapters {
+    display: grid;
+    gap: 0;
+    border-top: 1.6px solid var(--rule);
+  }
+
+  .chapter-row {
+    display: grid;
+    grid-template-columns: var(--rail) 1fr auto;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    align-items: start;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--rule-soft);
+    text-decoration: none;
+  }
+
+  .chapter-row:hover {
+    background: color-mix(in oklab, var(--ink-spot) 5%, transparent);
+  }
+
+  .chapter-row__ink {
+    height: 0.35rem;
+    width: 100%;
+    background: var(--ink-spot);
+    margin-bottom: 0.6rem;
+  }
+
+  .chapter-row__title {
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .chapter-row__sub {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .chapter-row__weeks {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  /* Week grid --------------------------------------------------------- */
+  .weeks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+    border-top: 1.6px solid var(--rule);
+    border-left: 1px solid var(--rule-soft);
+  }
+
+  .week-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 0.9rem 1rem 1rem;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+    text-decoration: none;
+    position: relative;
+    min-height: 9.5rem;
+  }
+
+  .week-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--ink-spot);
+    opacity: 0;
+    transition: opacity 120ms linear;
+  }
+
+  .week-card:hover::before,
+  .week-card:focus-visible::before {
+    opacity: 1;
+  }
+
+  .week-card:hover {
+    background: color-mix(in oklab, var(--ink-spot) 4%, var(--paper));
+  }
+
+  .week-card__n {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+  }
+
+  .week-card__title {
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .week-card__chords {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-top: auto;
+    letter-spacing: -0.01em;
+  }
+
+  .week-card__key {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  /* Week page --------------------------------------------------------- */
+  .week-head {
+    padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 2vw, 1.5rem);
+    display: grid;
+    grid-template-columns: var(--rail) 1fr;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    align-items: start;
+  }
+
+  .week-head__rail {
+    font-family: var(--mono);
+  }
+
+  .week-head__num {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 7vw, 3.6rem);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--ink);
+  }
+
+  .week-head__dates {
+    margin-top: 0.4rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .week-head__chapter {
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-spot);
+    font-weight: 500;
+  }
+
+  .week-head h1 {
+    font-size: clamp(1.9rem, 5vw, 2.9rem);
+    margin-top: 0.5rem;
+  }
+
+  .week-head .deck {
+    margin-top: 0.6rem;
+    font-size: clamp(1.05rem, 2vw, 1.3rem);
+  }
+
+  .spec-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.6rem;
+    border-top: 1.6px solid var(--rule);
+    padding-top: 0.55rem;
+    margin-bottom: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .spec-strip dt {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .spec-strip dd {
+    margin: 0.15rem 0 0;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  /* The progression, drawn as real measures. */
+  .progression {
+    display: grid;
+    grid-template-columns: repeat(var(--per-row, 4), minmax(0, 1fr));
+    gap: 0.45rem 0.5rem;
+    margin-block: 0.4rem 0.75rem;
+  }
+
+  .bar {
+    display: flex;
+    border-top: 1.6px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in oklab, var(--paper) 100%, transparent);
+  }
+
+  .bar__chord {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1rem;
+    padding: 0.5rem 0.25rem 0.4rem;
+    position: relative;
+    min-width: 0;
+    cursor: default;
+  }
+
+  .bar__chord + .bar__chord {
+    border-left: 1px solid var(--rule-soft);
+  }
+
+  .bar__sym {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .bar__beats {
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.06em;
+  }
+
+  .bar__chord:hover .bar__sym {
+    color: var(--ink-spot);
+  }
+
+  .numerals {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.005em;
+  }
+
+  /* Analysis */
+  .moves {
+    display: grid;
+    gap: 1rem;
+    counter-reset: move;
+  }
+
+  .move {
+    display: grid;
+    grid-template-columns: var(--rail) 1fr;
+    gap: clamp(0.75rem, 2vw, 1.75rem);
+    align-items: start;
+  }
+
+  .move__n {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-spot);
+    padding-top: 0.15rem;
+  }
+
+  .move__head {
+    font-weight: 600;
+    font-size: 0.98rem;
+  }
+
+  .move__body {
+    color: var(--ink-soft);
+    margin-top: 0.15rem;
+  }
+
+  /* Practice box */
+  .drill {
+    margin-block: 1.75rem;
+    background: color-mix(in oklab, var(--ink-spot) 9%, var(--paper));
+    padding: 0.9rem 1.1rem;
+    border-left: 3px solid var(--ink-spot);
+    max-width: var(--measure);
+  }
+
+  .drill .label {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--ink-soft);
+  }
+
+  .listen {
+    margin-block: 1rem 2rem;
+    max-width: var(--measure);
+  }
+
+  /* Pager */
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    border-top: 1.6px solid var(--rule);
+    padding-top: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .pager a {
+    text-decoration: none;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .pager a:last-child {
+    text-align: end;
+    justify-items: end;
+  }
+  .pager .label {
+    color: var(--ink-faint);
+  }
+  .pager strong {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  /* Print button */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 0.5rem 0.8rem;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The reader: a facsimile of the print pages, in a flip book.
+ */
+@layer datum.reader {
+  .reader {
+    --page-w: min(100%, 46rem);
+    display: grid;
+    gap: 1rem;
+    justify-items: center;
+    padding-block: 1.5rem 2.5rem;
+  }
+
+  .reader__stage {
+    position: relative;
+    width: var(--page-w);
+    aspect-ratio: 210 / 297;
+    perspective: 2600px;
+    background: var(--paper);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--rule) 12%, transparent),
+      0 18px 50px -24px rgb(22 19 15 / 0.45);
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  .reader__stage img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    background: var(--paper);
+  }
+
+  .reader__stage img.turn-out-next {
+    animation: turn-out-next 460ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  }
+  .reader__stage img.turn-in-next {
+    animation: turn-in-next 460ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  }
+  .reader__stage img.turn-out-prev {
+    animation: turn-out-prev 460ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  }
+  .reader__stage img.turn-in-prev {
+    animation: turn-in-prev 460ms cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  }
+
+  @keyframes turn-out-next {
+    from {
+      transform: rotateY(0);
+      transform-origin: left center;
+      opacity: 1;
+    }
+    to {
+      transform: rotateY(-78deg);
+      transform-origin: left center;
+      opacity: 0;
+    }
+  }
+  @keyframes turn-in-next {
+    from {
+      transform: rotateY(64deg);
+      transform-origin: left center;
+      opacity: 0.2;
+    }
+    to {
+      transform: rotateY(0);
+      transform-origin: left center;
+      opacity: 1;
+    }
+  }
+  @keyframes turn-out-prev {
+    from {
+      transform: rotateY(0);
+      transform-origin: right center;
+      opacity: 1;
+    }
+    to {
+      transform: rotateY(78deg);
+      transform-origin: right center;
+      opacity: 0;
+    }
+  }
+  @keyframes turn-in-prev {
+    from {
+      transform: rotateY(-64deg);
+      transform-origin: right center;
+      opacity: 0.2;
+    }
+    to {
+      transform: rotateY(0);
+      transform-origin: right center;
+      opacity: 1;
+    }
+  }
+
+  .reader__stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.08), transparent 6%, transparent 94%, rgb(0 0 0 / 0.05)),
+      radial-gradient(120% 80% at 50% 50%, transparent 70%, rgb(22 19 15 / 0.05));
+  }
+
+  .reader__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: var(--page-w);
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .reader__bar button {
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    background: transparent;
+    border: 1px solid var(--rule-soft);
+    color: inherit;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+  }
+  .reader__bar button:hover:not(:disabled) {
+    border-color: var(--rule);
+    color: var(--ink);
+  }
+  .reader__bar button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .reader__scrub {
+    flex: 1;
+    accent-color: var(--ink);
+    min-width: 4rem;
+  }
+
+  .reader__page {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .reader__caption {
+    width: var(--page-w);
+    min-height: 2.5rem;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .reader__caption strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* The list of pages, as a filmstrip of tiny facsimiles. */
+  .reader__film {
+    display: flex;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding-block: 0.25rem;
+    width: var(--page-w);
+    scrollbar-width: thin;
+  }
+
+  .reader__film button {
+    flex: 0 0 auto;
+    width: 2.6rem;
+    aspect-ratio: 210 / 297;
+    padding: 0;
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-deep);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .reader__film img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0.75;
+  }
+
+  .reader__film button[aria-current="true"] {
+    border-color: var(--ink);
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
+  }
+  .reader__film button[aria-current="true"] img {
+    opacity: 1;
+  }
+
+  @media (max-width: 44rem) {
+    .reader {
+      --page-w: 100%;
+    }
+    :root {
+      --rail: 3.4rem;
+    }
+    .week-head,
+    .move {
+      grid-template-columns: var(--rail) 1fr;
+    }
+    .spec-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1rem;
+    }
+    .chapter-row {
+      grid-template-columns: 1fr;
+    }
+    .chapter-row__weeks {
+      text-align: start;
+    }
+    .progression {
+      --per-row: 2 !important;
+    }
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Utilities — skip link, and the small-screen grid. Declared last in the cascade.
+ */
+@layer datum.util {
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 50;
+    padding: 0.6rem 0.9rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+  .skip:focus {
+    left: 0.5rem;
+    top: 0.5rem;
+  }
+
+  @media (max-width: 44rem) {
+    :root {
+      --rail: 3.4rem;
+    }
+    .week-head,
+    .move {
+      grid-template-columns: var(--rail) 1fr;
+    }
+    .spec-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 1rem;
+    }
+    .chapter-row {
+      grid-template-columns: 1fr;
+    }
+    .chapter-row__weeks {
+      text-align: start;
+    }
+    .progression {
+      --per-row: 2 !important;
+    }
+    .pager {
+      grid-template-columns: 1fr;
+    }
+  }
+}
