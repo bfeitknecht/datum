@@ -14,7 +14,9 @@ Two editions, one source:
 ```
 book/            the print edition, in Typst
   theme.typ        paper, ink, type, grid
-  harmony.typ      pitch classes, chord qualities, the pitch-field diagram
+  harmony.typ      pitch classes, chord qualities, the scale table
+  weekcircle.typ   the week's progression on the circle of fifths
+  notestrip.typ    treble and bass staves of the chord roots (Bravura)
   week.typ         one week → one page (with a fitter so a long week still fits)
   weeks.typ        weeks 1–36      weeks-b.typ  weeks 37–52
   chapters.typ     the seven chapters

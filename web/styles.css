@@ -1348,3 +1348,108 @@
     color: var(--ink-faint);
   }
 }
+
+@layer datum.components {
+  /* The week on the circle of fifths: the same drawing as in the book. */
+  .circle-wrap {
+    margin-block: 0.75rem clamp(1.25rem, 2.4vw, 1.75rem);
+    max-width: var(--measure);
+  }
+
+  .circle-wrap > .label {
+    display: block;
+    margin-bottom: 0.45rem;
+  }
+
+  .circle-wrap__body {
+    display: grid;
+    grid-template-columns: minmax(120px, 168px) 1fr;
+    gap: clamp(0.9rem, 2vw, 1.5rem);
+    align-items: center;
+  }
+
+  .circle {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    color: var(--ink-spot);
+  }
+
+  .circle__key {
+    font-family: var(--mono);
+  }
+
+  .circle-wrap__text {
+    min-width: 0;
+  }
+
+  .circle-wrap__count {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .circle-wrap__motion {
+    margin-top: 0.45rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .circle-wrap__key {
+    margin-top: 0.55rem;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  /* Listen: the sentence, the link, and the QR code for the record. */
+  .listen-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: clamp(0.9rem, 2vw, 1.6rem);
+    align-items: start;
+    margin-block: 1rem 2rem;
+  }
+
+  .listen-row .listen {
+    margin-block: 0;
+  }
+
+  .listen-qr {
+    margin: 0;
+    text-align: center;
+    color: var(--ink);
+  }
+
+  .qr {
+    display: block;
+    width: clamp(92px, 14vw, 124px);
+    height: auto;
+    padding: 0.35rem;
+    border: 1px solid var(--rule-soft);
+  }
+
+  .listen-qr figcaption {
+    margin-top: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  @media (width < 640px) {
+    .circle-wrap__body {
+      grid-template-columns: 1fr;
+    }
+
+    .listen-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

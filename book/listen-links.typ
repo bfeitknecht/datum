@@ -1,0 +1,63 @@
+// datum/listen-links.typ — one music.lab86.io link page per week.
+//
+// The first record named in a week's listen line is "the piece under study". Each week
+// maps to a lab86 link page for that recording (a Spotify track id resolved through
+// music.lab86.io's search API, see tools/resolve-listen.py); the page lists the record
+// on every service. Week 52 has no single record, so it points at the converter itself.
+//
+// Regenerate with:  .venv/bin/python tools/resolve-listen.py   (needs network)
+
+#let listen-links = (
+  "1": "https://music.lab86.io/link/spotify/track/1tSzm6vk58gS0NZwYS18W0",
+  "2": "https://music.lab86.io/link/spotify/track/7f4svguucdFTOv6gOjOvhO",
+  "3": "https://music.lab86.io/link/spotify/track/0iRNnorxnFDSwVwnBgQ4CI",
+  "4": "https://music.lab86.io/link/spotify/track/4Goaoh7nEk9xkZPv1mlHVL",
+  "5": "https://music.lab86.io/link/spotify/track/4lm669ZRk2EkTHg8An9n8T",
+  "6": "https://music.lab86.io/link/spotify/track/7q3kkfAVpmcZ8g6JUThi3o",
+  "7": "https://music.lab86.io/link/spotify/track/0gCKwy3YmhKc9rzjYjTQKx",
+  "8": "https://music.lab86.io/link/spotify/track/2BuIAKijtji4xpab2QCTBv",
+  "9": "https://music.lab86.io/link/spotify/track/0OWqCRUi7l27d3rv1WDtCq",
+  "10": "https://music.lab86.io/link/spotify/track/6SdnOecNGBzDgAvNVjJ59w",
+  "11": "https://music.lab86.io/link/spotify/track/6qqK0oeBRapZn8f9hJJENw",
+  "12": "https://music.lab86.io/link/spotify/track/2zPANzQTt5Nbkg0eBPb7HI",
+  "13": "https://music.lab86.io/link/spotify/track/02E4skBHp6ZyoEDgXHcQgu",
+  "14": "https://music.lab86.io/link/spotify/track/3hVg08z6isyKlIksfNNepR",
+  "15": "https://music.lab86.io/link/spotify/track/4lRMuk0L5Bp8gXUGCGdvTw",
+  "16": "https://music.lab86.io/link/spotify/track/56WxisT3G03A6RzIHzT3rX",
+  "17": "https://music.lab86.io/link/spotify/track/1wl5b2lw3YagQtZiYZbQWP",
+  "18": "https://music.lab86.io/link/spotify/track/0m8tBkAda3YmoKxFIzmkmo",
+  "19": "https://music.lab86.io/link/spotify/track/4KBrLjHt1LwPgTbr4Td8IV",
+  "20": "https://music.lab86.io/link/spotify/track/3eG8AuxFhI2YP40lnUsaD4",
+  "21": "https://music.lab86.io/link/spotify/track/0mHEBtkQ5H3PhAdWqLunva",
+  "22": "https://music.lab86.io/link/spotify/track/73IhqME9ZIlqb8gXM905hJ",
+  "23": "https://music.lab86.io/link/spotify/track/4KBrLjHt1LwPgTbr4Td8IV",
+  "24": "https://music.lab86.io/link/spotify/track/0T1EaGm6b9eM7xBf4F1hlc",
+  "25": "https://music.lab86.io/link/spotify/track/5BxzqNLhwISk6IN5RZFkt8",
+  "26": "https://music.lab86.io/link/spotify/track/1OtISG0K02k06m1BENey4H",
+  "27": "https://music.lab86.io/link/spotify/track/4xDugsnzDMX1z44ZTtxpO2",
+  "28": "https://music.lab86.io/link/spotify/track/4mOm6RKl2jHzRbGxhEkMxB",
+  "29": "https://music.lab86.io/link/spotify/track/0TUa7gBg7LJH6B8dkNVioU",
+  "30": "https://music.lab86.io/link/spotify/track/1Mg0cSDcSMJpqjDH2AQFwR",
+  "31": "https://music.lab86.io/link/spotify/track/0gCKwy3YmhKc9rzjYjTQKx",
+  "32": "https://music.lab86.io/link/spotify/track/5Wjjn7sW1VT9enCdZLqBK2",
+  "33": "https://music.lab86.io/link/spotify/track/3m88YPqvxIj4VV0JJKR5FZ",
+  "34": "https://music.lab86.io/link/spotify/track/3k8aBASj6jgt3PSEumdafR",
+  "35": "https://music.lab86.io/link/spotify/track/0cO61SqMJpyO8BHwMeal80",
+  "36": "https://music.lab86.io/link/spotify/track/0eVS2VExhupn7ByD1oeuWv",
+  "37": "https://music.lab86.io/link/spotify/track/4zxd4tiXPlWMqoJltbVTbE",
+  "38": "https://music.lab86.io/link/spotify/track/2htMdubDVnUps8bY9Ccwtv",
+  "39": "https://music.lab86.io/link/spotify/track/2xm9ihELo6xwrRKrBbPql9",
+  "40": "https://music.lab86.io/link/spotify/track/5fxJzPPvuvdhHypgme9cVX",
+  "41": "https://music.lab86.io/link/spotify/track/0E8q2Fx2XuzXCO2NSAppkR",
+  "42": "https://music.lab86.io/link/spotify/track/0mHEBtkQ5H3PhAdWqLunva",
+  "43": "https://music.lab86.io/link/spotify/track/1Ku5vu9Crncz8ixeT4Ijxc",
+  "44": "https://music.lab86.io/link/spotify/track/6AanQLrt4GtYXutqNiiQJG",
+  "45": "https://music.lab86.io/link/spotify/track/7lozo9YHY2tmpYaX4l9h43",
+  "46": "https://music.lab86.io/link/spotify/track/0Ve1sQdEcXQe0ZpS8AWDPC",
+  "47": "https://music.lab86.io/link/spotify/track/0lELi5BqmUO4hXTFfAUf60",
+  "48": "https://music.lab86.io/link/spotify/track/1dVxznmSgPm8M1x3m42OSF",
+  "49": "https://music.lab86.io/link/spotify/track/55GY76amiMF9wjAeto5vco",
+  "50": "https://music.lab86.io/link/spotify/track/7dYe9zP1MJRodr1eivUV4u",
+  "51": "https://music.lab86.io/link/spotify/track/5FLQmLjjeNIuC8U5mDnXC8",
+  "52": "https://music.lab86.io/",
+)

@@ -157,7 +157,7 @@
   v(4mm)
   item(4, [Notes], [The roots of the chords on a treble and a bass staff, with clefs, at their written pitch. Read left to right and the progression is a bass line.])
   v(4mm)
-  item(5, [The pitch field], [Twelve chromatic rungs, one column per chord. A dot marks a chord tone; the filled dot is the root. Read horizontally for voice leading: a held tone is a straight line, a semitone is one rung.])
+  item(5, [The circle], [The week's roots plotted on the circle of fifths, with the motion between them drawn inside the ring. Clockwise is a fifth up, anticlockwise a fifth down. A filled dot is a root the week visits; the ringed one opens the progression. The line to the right counts the chords and names the steps.])
   v(4mm)
   item(6, [How it moves], [Three or four numbered observations about the harmony, in the order you should hear them.])
   v(4mm)

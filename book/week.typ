@@ -3,7 +3,7 @@
 //   ┌──┬────────┬──────────────────────────────────────────┐
 //   │  │ W07    │  title · deck · thesis                   │
 //   │in│ Feb    │  progression strip                       │
-//   │k │ key    │  pitch field                             │
+//   │k │ key    │  notes · circle · analysis                │
 //   │  │ meter  │  analysis · drill · listening            │
 //   └──┴────────┴──────────────────────────────────────────┘
 //
@@ -12,6 +12,9 @@
 #import "theme.typ": *
 #import "harmony.typ": *
 #import "notestrip.typ": week-staffs, key-flats
+#import "weekcircle.typ": week-circle
+#import "listen-links.typ": listen-links
+#import "@preview/cades:0.3.1": qr-code
 
 #let chapter-ink(ch) = inks.at(calc.rem(ch - 1, inks.len()))
 
@@ -24,14 +27,11 @@
 #let months-short = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 #let days-long = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
-// "Jan 4 – 10 2027", or "Dec 27 – Jan 2 2027" when the week crosses into the new year.
+// "04.01.2027-10.01.2027": Monday and Sunday of the week, each DD.MM.YYYY.
 #let week-dates(n) = {
   let days = week-days(n)
-  let mon = days.at(0)
-  let sun = days.at(6)
-  let a = months-short.at(mon.month() - 1) + " " + str(mon.day())
-  let b = months-short.at(sun.month() - 1) + " " + str(sun.day())
-  (a, b)
+  let f(d) = pad2(d.day()) + "." + pad2(d.month()) + "." + str(d.year())
+  (f(days.at(0)), f(days.at(6)))
 }
 
 // Two digits, for the calendar cells.
@@ -214,6 +214,22 @@
   })
 }
 
+// The QR code for a week's record: the lab86 link page (every service) for the first
+// recording in the listen line. Week 52 points at lab86 itself.
+#let listen-qr(w, ink: ink) = {
+  let url = listen-links.at(str(w.n), default: listen-url)
+  block({
+    box(
+      stroke: (paint: rule-soft, thickness: 0.5pt),
+      inset: 1.1mm,
+      qr-code(url, width: 12.4mm, height: 12.4mm, color: ink, background: paper, error-correction: "M"),
+    )
+    v(1.1mm)
+    linebreak()
+    text(font: mono, size: 4.9pt, weight: 500, tracking: 0.06em, fill: ink-faint, align(center, [SCAN THE RECORD]))
+  })
+}
+
 #let week-page(w, page-number: none) = {
   let ink = chapter-ink(w.chapter)
   let (d1, d2) = week-dates(w.n)
@@ -236,10 +252,10 @@
     text(font: mono, size: size-micro, weight: 500, tracking: 0.14em, fill: ink-faint, "WEEK")
     v(1mm)
     linebreak()
-    text(font: serif, size: 40pt, weight: 900, tracking: -0.04em, fill: ink, pad2(w.n))
+    text(font: serif, size: 30pt, weight: 900, tracking: -0.04em, fill: ink, "W" + pad2(w.n))
     v(-2.4mm)
     linebreak()
-    text(font: mono, size: 6.2pt, weight: 500, tracking: 0.06em, fill: ink-soft, caps(d1) + " – " + caps(d2) + " 27")
+    text(font: mono, size: 5.6pt, weight: 500, tracking: 0.04em, fill: ink-soft, d1 + "-" + d2)
     v(4mm)
     linebreak()
     line(length: 100%, stroke: (paint: rule, thickness: heavy))
@@ -291,20 +307,8 @@
     rail-row([Notes], week-staffs(w, ink: ink, ss: calc.max(0.62mm, 1.34mm * g)))
 
     v(4.8mm * g + extra)
-    // 5. Pitch field
-    rail-row([Pitch field], {
-      pitch-field(w.chords, ink: ink, row-height: calc.max(1.7mm, 2.95mm * g))
-      v(1.8mm * k)
-      text(
-        font: sans,
-        size: 6.8pt,
-        fill: ink-soft,
-        [
-          Chromatic rungs, low to high. Filled dot: the root. Ring: third or seventh, the guide tones.
-          A horizontal run is a held tone; one rung is a semitone.
-        ],
-      )
-    })
+    // 5. The week on the circle of fifths
+    rail-row([The circle], week-circle(w, ink: ink, size: 25mm * calc.max(g, 0.86)))
 
     v(4.4mm * g + extra)
     // 6. Analysis
@@ -328,10 +332,15 @@
     ))
 
     v(2.6mm * g + extra)
-    // 8. Listen
-    rail-row([Listen], {
-      text(font: sans, size: size-small, fill: ink-soft, w.listen)
-    })
+    // 8. Listen, with the record's QR code: the lab86 link page for the first recording
+    //    named this week, printed so the page can be scanned straight from paper.
+    rail-row([Listen], grid(
+      columns: (1fr, auto),
+      column-gutter: 4mm,
+      align: top,
+      text(font: sans, size: size-small, fill: ink-soft, w.listen),
+      listen-qr(w, ink: ink),
+    ))
   }
 
   // The head is the title block; the diary strip under it is the one part of the page that

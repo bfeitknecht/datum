@@ -4,8 +4,7 @@
 //
 //   (root: "Bb", qual: "maj7", beats: 8)
 //
-// Everything the book prints about a chord — symbol, tones on the pitch field, guide
-// tones, function in the key — is derived from it.
+// Everything the book prints about a chord — symbol, scale, pitch class — is derived from it.
 
 #import "theme.typ": *
 
@@ -91,67 +90,3 @@
   calc.rem(letter-to-pc.at(m.captures.at(0)) + acc-to-pc.at(if m.captures.at(1) == none { "" } else { m.captures.at(1) }), 12)
 }
 
-// The pitch field: a 12-rung chromatic ladder, one column per chord.
-//
-// Each tone is plotted at its pitch class, so the eye reads the actual voice leading:
-// a tone that stays put is a horizontal line, a semitone is one rung, a third is three.
-
-#let pitch-field(
-  chords,
-  ink: ink,
-  row-height: 3.1mm,
-  label-width: 11mm,
-  mode: "all",
-  dots: true,
-) = {
-  let rows = 12
-  set text(font: mono, size: 6pt)
-  let headers = chords.map(c => box(
-    width: 100%,
-    stroke: (bottom: hair),
-    inset: (y: 1.1mm, x: 1.2mm),
-    align(center, text(font: mono, size: 6.6pt, weight: 700, pretty(c.root) + qualities.at(c.qual).sym)),
-  ))
-  let body = range(0, rows).map(down => {
-    let i = rows - 1 - down
-    let p = calc.rem(i, 12)
-    let is-black = p in (1, 3, 6, 8, 10)
-    let cells = chords.map(c => {
-      let tones = chord-notes(c)
-      let has = p in tones
-      box(
-        width: 100%,
-        height: row-height,
-        stroke: (bottom: 0.25pt + rule-soft),
-        fill: if p == 0 { overprint(ink, amount: 92%) } else if is-black { rgb("#EDE8DC") } else { none },
-        align(center + horizon, if has and dots {
-          circle(
-            radius: if p == pc-of(c) { 1.3mm } else { 1mm },
-            fill: if p == pc-of(c) { ink } else { ink.transparentize(25%) },
-          )
-        }),
-      )
-    })
-    (
-      box(
-        width: 100%,
-        height: row-height,
-        stroke: (bottom: 0.25pt + rule-soft),
-        align(right + horizon, pad(right: 1.2mm, text(
-          size: 5.4pt,
-          fill: if is-black { ink-faint } else { ink-soft },
-          note-name(p),
-        ))),
-      ),
-      ..cells,
-    )
-  })
-  grid(
-    columns: (label-width,) + (1fr,) * chords.len(),
-    row-gutter: 0pt,
-    column-gutter: 0pt,
-    box(),
-    ..headers,
-    ..body.map(r => r).flatten(),
-  )
-}

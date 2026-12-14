@@ -23,6 +23,8 @@ from datetime import date, timedelta
 from html import escape
 from pathlib import Path
 
+import segno
+
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 PUBLIC = ROOT / "build" / "public"
@@ -170,6 +172,162 @@ def notes_strip(w: dict) -> str:
         f"</section>"
     )
 
+
+# ---------------------------------------------------------------- circle of fifths
+# The book prints each week's progression on the circle of fifths; the screen draws the
+# same thing inline: twelve keys round a ring, used roots filled, distinct root motions
+# as arcs inside. The motion sentence comes from the same data, in the same words.
+
+CIRCLE_NAMES = ("C", "G", "D", "A", "E", "B", "G♭", "D♭", "A♭", "E♭", "B♭", "F")
+INTERVALS = ("the same root", "up a semitone", "up a whole tone", "up a minor third",
+             "up a major third", "up a fourth", "a tritone", "up a fifth",
+             "down a major third", "down a minor third", "down a whole tone", "down a semitone")
+STEP_WORDS = ("no", "one", "two", "three", "four", "five", "six")
+
+
+def _circle_pos(pc: int) -> int:
+    return (pc * 7) % 12
+
+
+def _circle_step(a: int, b: int) -> int:
+    return (b - a + 6) % 12 - 6
+
+
+def _distinct_steps(chords: list[dict]) -> list[tuple[int, int, int, int]]:
+    """(step, count, from_pc, to_pc) most common first, then first-seen order."""
+    pcs = [_root_pc(c) for c in chords]
+    counts: dict[int, int] = {}
+    order: list[int] = []
+    first: dict[int, tuple[int, int]] = {}
+    for i in range(len(pcs) - 1):
+        d = _circle_step(_circle_pos(pcs[i]), _circle_pos(pcs[i + 1]))
+        if d == 0:
+            continue
+        if d not in counts:
+            counts[d] = 0
+            order.append(d)
+            first[d] = (pcs[i], pcs[i + 1])
+        counts[d] += 1
+    rows = [(d, counts[d], first[d][0], first[d][1]) for d in order]
+    rows.sort(key=lambda r: (-r[1], order.index(r[0])))
+    return rows
+
+
+def _motion_summary(chords: list[dict]) -> str:
+    rows = _distinct_steps(chords)
+    if not rows:
+        return "One root on the page: no motion."
+    parts = []
+    for d, n, a, b in rows[:4]:
+        times = "" if n == 1 else (" ×2" if n == 2 else f" ×{n}")
+        parts.append(INTERVALS[(b - a) % 12] + times)
+    body = "; ".join(parts)
+    rest = len(rows) - 4
+    if rest > 0:
+        body += f"; and {'one' if rest == 1 else rest} other step{'' if rest == 1 else 's'}"
+    return body
+
+
+def _pt(steps: float, rad: float, c: float) -> tuple[float, float]:
+    import math
+    a = math.radians(-90 + steps * 30)
+    return c + rad * math.cos(a), c + rad * math.sin(a)
+
+
+def circle_svg(chords: list[dict], *, size: float = 132.0) -> str:
+    """The circle as an inline SVG in a `size`×`size` box (viewBox units)."""
+    s = size
+    r = s * 0.30
+    c = s * 0.5
+    label_r = s * 0.49
+    idxs = [_circle_pos(_root_pc(ch)) for ch in chords]
+    visits: dict[int, int] = {}
+    for p in idxs:
+        visits[p] = visits.get(p, 0) + 1
+    parts = [f'<svg class="circle" viewBox="0 0 {s:.0f} {s:.0f}" role="img" aria-label="The week\'s chord roots on the circle of fifths">']
+    parts.append(f'<circle cx="{c:.1f}" cy="{c:.1f}" r="{r:.1f}" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.1"/>')
+    # lanes: distinct motions, four quarters round the ring (two for long steps)
+    rows = _distinct_steps(chords)
+    for k, (d, _n, _a, _b) in enumerate(rows[:4]):
+        rad = r * (0.78 - 0.105 * k)
+        n = abs(d)
+        reps = (0, 6) if n >= 4 else (0, 3, 6, 9)
+        for start in reps:
+            a0 = start - (0.10 if d > 0 else -0.10)
+            span = d - (0.20 if d > 0 else -0.20)
+            segs = max(4, n * 5)
+            pts = [_pt(a0 + span * j / segs, rad, c) for j in range(segs + 1)]
+            path = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in pts)
+            parts.append(f'<path d="{path}" fill="none" stroke="currentColor" stroke-width="1.1"/>')
+            ex, ey = pts[-1]
+            px, py = pts[-2]
+            vx, vy = ex - px, ey - py
+            ln = (vx * vx + vy * vy) ** 0.5
+            if ln > 1e-6:
+                ux, uy = vx / ln, vy / ln
+                hl, hw = 0.82 * 4, 0.47 * 4
+                parts.append(
+                    f'<polygon points="{ex:.2f},{ey:.2f} {ex - ux * hl - uy * hw:.2f},{ey - uy * hl + ux * hw:.2f} '
+                    f'{ex - ux * hl + uy * hw:.2f},{ey - uy * hl - ux * hw:.2f}" fill="currentColor"/>'
+                )
+    # roots and labels
+    for i, name in enumerate(CIRCLE_NAMES):
+        x, y = _pt(i, r, c)
+        n = visits.get(i, 0)
+        if n:
+            rad = (0.95 + min(n, 4) * 0.14) * 4
+            parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{rad:.2f}" fill="currentColor"/>')
+        else:
+            parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="2.6" fill="none" stroke="currentColor" stroke-opacity="0.3" stroke-width="0.9"/>')
+        if idxs and i == idxs[0]:
+            parts.append(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="8.4" fill="none" stroke="currentColor" stroke-width="1.1"/>')
+        lx, ly = _pt(i, label_r, c)
+        weight = "700" if n else "400"
+        op = "1" if n else "0.45"
+        parts.append(
+            f'<text x="{lx:.2f}" y="{ly:.2f}" class="circle__key" font-size="10.4" font-weight="{weight}" '
+            f'fill="currentColor" fill-opacity="{op}" text-anchor="middle" dominant-baseline="central">{esc(name)}</text>'
+        )
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def week_circle(w: dict) -> str:
+    chords = w["chords"]
+    nroots = len({_circle_pos(_root_pc(c)) for c in chords})
+    caption = f'{len(chords)} chords · {nroots} root{"" if nroots == 1 else "s"} on the circle'
+    return (
+        f'<section class="circle-wrap" aria-label="The progression on the circle of fifths">'
+        f'<span class="label">The circle</span>'
+        f'<div class="circle-wrap__body">{circle_svg(chords)}'
+        f'<div class="circle-wrap__text"><p class="circle-wrap__count">{esc(caption)}</p>'
+        f'<p class="circle-wrap__motion">Root motion: {esc(_motion_summary(chords))}</p>'
+        f'<p class="circle-wrap__key">Clockwise: a fifth up · anticlockwise: a fifth down</p></div></div>'
+        f"</section>"
+    )
+
+
+def qr_svg(url: str, *, px: int = 132) -> str:
+    """A QR code as inline SVG (no network, no image file)."""
+    q = segno.make(url, error="m")
+    matrix = list(q.matrix)
+    n = len(matrix)
+    quiet = 2
+    total = n + quiet * 2
+    rects = []
+    for y, row in enumerate(matrix):
+        for x, v in enumerate(row):
+            if v:
+                rects.append(f"M{x + quiet} {y + quiet}h1v1h-1z")
+    d = "".join(rects)
+    return (
+        f'<svg class="qr" viewBox="0 0 {total} {total}" width="{px}" height="{px}" role="img" '
+        f'aria-label="QR code: this week\'s record on music.lab86.io" shape-rendering="crispEdges">'
+        f'<rect width="{total}" height="{total}" fill="none"/>'
+        f'<path d="{d}" fill="currentColor"/></svg>'
+    )
+
+
 # ---------------------------------------------------------------- fragments
 def nav(here: str = "") -> str:
     """The site head. `here` is the relative prefix back to the root ("../" for weeks)."""
@@ -299,7 +457,7 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
     return f"""<article class="week" data-chapter="{w["chapter"]}">
   <header class="week-head">
     <div class="week-head__rail">
-      <div class="week-head__num">{pad2(w["n"])}</div>
+      <div class="week-head__num">{esc(w.get("weekLabel", "W" + pad2(w["n"])))}</div>
       <div class="week-head__dates">{esc(w["dates"])}</div>
     </div>
     <div>
@@ -313,10 +471,14 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
   {bars(w["chords"], per_row)}
   {numerals}
   {notes_strip(w)}
+  {week_circle(w)}
   <section class="moves" aria-label="How it moves">{moves}</section>
   <aside class="drill"><span class="label">Practice</span><p>{esc(w["drill"])}</p></aside>
-  <p class="listen"><span class="label">Listen</span> {esc(w["listen"])}
-    <a class="listen__find" href="{LISTEN_URL}" rel="noopener">Hear these on music.lab86.io →</a></p>
+  <div class="listen-row">
+    <p class="listen"><span class="label">Listen</span> {esc(w["listen"])}
+      <a class="listen__find" href="{esc(w.get("listenLink", LISTEN_URL))}" rel="noopener">Hear this on music.lab86.io →</a></p>
+    <figure class="listen-qr">{qr_svg(w.get("listenLink", LISTEN_URL))}<figcaption>Scan the record</figcaption></figure>
+  </div>
   {open_link}
   {"".join(pager)}
 </article>"""
@@ -344,7 +506,7 @@ def week_card(w: dict, here: str = "") -> str:
     chords = " ".join(c["sym"] for c in w["chords"][:8])
     return (
         f'<a class="week-card" data-chapter="{w["chapter"]}" href="{here}weeks/{w["n"]}.html">'
-        f'<span class="week-card__n">W{pad2(w["n"])} · {esc(w["dates"])}</span>'
+        f'<span class="week-card__n">{esc(w.get("weekLabel", "W" + pad2(w["n"])))} · {esc(w["dates"])}</span>'
         f'<span class="week-card__title">{esc(w["title"])}</span>'
         f'<span class="week-card__key">{esc(w["key"])} · {esc(w["form"])}</span>'
         f'<span class="week-card__chords">{esc(chords)}</span>'

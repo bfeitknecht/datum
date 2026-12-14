@@ -29,6 +29,9 @@ DEFAULT = [
     "showybox:2.0.4",
     "tablem:0.3.0",
     "zebraw:0.6.3",
+    # Used by the week pages: QR codes for the listen links (cades runs on jogs).
+    "cades:0.3.1",
+    "jogs:0.2.4",
 ]
 
 

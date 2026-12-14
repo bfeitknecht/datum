@@ -10,7 +10,7 @@ PY=${PYTHON:-python3}
 if [ ! -x .venv/bin/python ]; then
   "$PY" -m venv .venv
 fi
-.venv/bin/pip install -q --disable-pip-version-check "typst==0.15.2" "pypdfium2>=4.30" "pillow>=10"
+.venv/bin/pip install -q --disable-pip-version-check "typst==0.15.2" "pypdfium2>=4.30" "pillow>=10" "segno>=1.6"
 .venv/bin/typst --version
 
 mkdir -p .cache/packages

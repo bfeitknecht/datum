@@ -67,6 +67,21 @@ def check_calendar() -> None:
             break
 
 
+def check_week_extras() -> None:
+    """Every week page carries the circle, the QR code and the external listen link."""
+    for html in sorted((PUBLIC / "weeks").glob("*.html")):
+        text = html.read_text()
+        if 'class="circle-wrap"' not in text:
+            fail(f"{html.name} has no circle of fifths")
+            break
+        if 'class="qr"' not in text:
+            fail(f"{html.name} has no QR code")
+            break
+        if "music.lab86.io/link/" not in text and "music.lab86.io/\"" not in text:
+            fail(f"{html.name} has no lab86 listen link")
+            break
+
+
 def check_links() -> None:
     for html in [PUBLIC / "index.html", PUBLIC / "reader.html", PUBLIC / "print.html", *sorted((PUBLIC / "weeks").glob("*.html"))]:
         text = html.read_text()
@@ -115,6 +130,7 @@ def check_prose() -> None:
 def main() -> int:
     check_files()
     check_calendar()
+    check_week_extras()
     check_links()
     check_classes()
     check_prose()

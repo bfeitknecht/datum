@@ -9,6 +9,8 @@
 #import "chapters.typ": chapters
 #import "weeks.typ": all-weeks
 #import "week.typ": week-dates
+#import "theme.typ": listen-url
+#import "listen-links.typ": listen-links
 #import "harmony.typ": qualities, pretty
 #import "@preview/thyme:0.6.0": kit
 
@@ -49,12 +51,14 @@
     json-str("meter") + ":" + json-str(w.meter) + ",",
     json-str("tempo") + ":" + json-str(w.tempo) + ",",
     json-str("form") + ":" + json-str(w.form) + ",",
-    json-str("dates") + ":" + json-str(d1 + " – " + d2 + " 2027") + ",",
+    json-str("dates") + ":" + json-str(d1 + "-" + d2) + ",",
     json-str("numerals") + ":" + json-str(if w.numerals == none { "" } else { plain(w.numerals) }) + ",",
     json-str("chords") + ":[" + chords.join(",") + "],",
     json-str("moves") + ":[" + moves.join(",") + "],",
     json-str("drill") + ":" + json-str(plain(w.drill)) + ",",
-    json-str("listen") + ":" + json-str(plain(w.listen)),
+    json-str("listen") + ":" + json-str(plain(w.listen)) + ",",
+    json-str("listenLink") + ":" + json-str(listen-links.at(str(w.n), default: listen-url)) + ","
+    + json-str("weekLabel") + ":" + json-str("W" + (if w.n < 10 { "0" } else { "" }) + str(w.n)),
   ))
 }
 

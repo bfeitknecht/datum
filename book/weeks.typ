@@ -128,7 +128,7 @@
     moves: (
       ([Three tonics, a major third apart], [B∆7, G∆7 and E♭∆7 are the corners. Each is four semitones from the next; three of those fill an octave. This is the augmented triad of the key.]),
       ([Every tonic arrives from its V7], [D7 → G∆7, B♭7 → E♭∆7. The dominant is always a fifth above, or a tritone away, whichever is closer. The pair A−7 D7 prepares G∆7.]),
-      ([Guide tones carry the tune], [Follow the third and seventh in the pitch field: F♯ → F♯ → F → E♭ stays near the top of the first bar. The line holds while the chords fall away underneath.]),
+      ([Guide tones carry the tune], [The third and the seventh sit closest together: F♯ → F♯ → F → E♭ stays in one place through the first bar. The line holds while the chords fall away underneath.]),
     ),
     drill: [Slow, half notes, no melody: B∆7 D7 | G∆7 B♭7 | E♭∆7 A−7 D7 | G∆7 B♭7 | E♭∆7 A7 | D∆7 F♯7 | B∆7 F7 — then start the form a major third higher and see which corner you are improvising in.],
     listen: [John Coltrane, "Giant Steps" (1959). Then "Countdown", and Coltrane's own practice sheet, "26-2".],
