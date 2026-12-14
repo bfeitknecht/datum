@@ -349,7 +349,7 @@
   fit-page(head-row, tail, room-clear: footer-room, gaps: 6, band: h => calendar(w, ink: ink, height: h))
 
   // Furniture
-  place(bottom + left, dx: 0pt, dy: 7.5mm, text(font: mono, size: size-micro, weight: 500, tracking: 0.1em, fill: ink-faint, caps("Datum · Chords of 2027")))
+  place(bottom + left, dx: 0pt, dy: 7.5mm, text(font: mono, size: size-micro, weight: 500, tracking: 0.1em, fill: ink-faint, caps("Datum · 2027")))
   // The listen link, in the foot: the only live link on the page, and it goes in the
   // margin so a long week cannot collide with it.
   place(bottom + left, dx: 52mm, dy: 7.5mm, link(listen-url, text(font: mono, size: size-micro, weight: 500, tracking: 0.08em, fill: ink-soft, caps("Hear these · " + listen-host))))

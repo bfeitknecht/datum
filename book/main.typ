@@ -10,7 +10,7 @@
 #import "pages.typ": *
 #import "notestrip.typ": *
 
-#set document(title: "Datum — Chords of 2027", author: "Datum")
+#set document(title: "Datum — a weekly almanac of jazz harmony, 2027", author: "Datum")
 #set page(
   width: page-width,
   height: page-height,

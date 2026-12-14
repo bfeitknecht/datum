@@ -17,6 +17,7 @@ Pages produced:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 from datetime import date, timedelta
@@ -38,6 +39,30 @@ ORIGIN = "https://datum.example.org"
 LISTEN_URL = "https://music.lab86.io/"
 
 HUE = ("fluoro", "cobalt", "sun", "mint", "pink")
+
+
+def asset_version() -> str:
+    """A short stamp of everything the browser must not keep from an older build.
+
+    Page images keep their names (`page-033.webp`) between builds, so a browser that has
+    one cached will not fetch the new one without help. Every asset URL the site emits is
+    suffixed with this stamp, which changes whenever the pages, styles, scripts or data do.
+    """
+    h = hashlib.sha1()
+    paths = [
+        WEB / "styles.css",
+        WEB / "reader.js",
+        WEB / "data.js",
+        WEB / "pages.json",
+        ROOT / "build" / "datum.pdf",
+    ]
+    for p in paths:
+        if p.exists():
+            h.update(p.read_bytes())
+    return h.hexdigest()[:10]
+
+
+V = asset_version()
 
 
 def pad2(n: int) -> str:
@@ -335,7 +360,7 @@ def nav(here: str = "") -> str:
     items = "".join(f'<a href="{here}{href}">{label}</a>' for label, href in links)
     return (
         '<header class="site-head"><div class="wrap site-head__inner">'
-        f'<a class="wordmark" href="{here}index.html">Chords<span> of 2027</span></a>'
+        f'<a class="wordmark" href="{here}index.html">Datum<span> 2027</span></a>'
         f'<nav class="site-nav" aria-label="Sections">{items}</nav>'
         "</div></header>"
     )
@@ -344,9 +369,9 @@ def nav(here: str = "") -> str:
 def foot(here: str = "") -> str:
     return (
         '<footer class="site-foot"><div class="wrap row between">'
-        "<span>Datum · Chords of 2027 · Edition 01</span>"
+        "<span>Datum · 2027 · Edition 01</span>"
         "<span>Set in Fraunces, Inter, JetBrains Mono &amp; Bravura</span>"
-        f'<a href="{here}datum.pdf">PDF · A4 portrait</a>'
+        f'<a href="{here}datum.pdf?v={V}">PDF · A4 portrait</a>'
         "</div></footer>"
     )
 
@@ -356,7 +381,10 @@ def shell(title: str, body: str, *, here: str = "", cls: str = "", chapter: int 
     attrs = f' class="{cls}"' if cls else ""
     if chapter:
         attrs = f' data-chapter="{chapter}"' + attrs
-    scripts = '<script src="{0}data.js" defer></script><script src="{0}reader.js" defer></script>'.format(here) if script else ""
+    scripts = (
+        '<script src="{0}data.js?v={1}" defer></script><script src="{0}reader.js?v={1}" defer></script>'.format(here, V)
+        if script else ""
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -368,7 +396,7 @@ def shell(title: str, body: str, *, here: str = "", cls: str = "", chapter: int 
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="{here}styles.css">
+<link rel="stylesheet" href="{here}styles.css?v={V}">
 <link rel="preload" href="{here}fonts/fraunces-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{here}fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
 {extra_head}</head>
@@ -542,7 +570,7 @@ def index() -> str:
     body = f"""<main class="wrap">
   <section class="hero">
     <p class="label hero__eyebrow">A weekly almanac of jazz harmony · 2027</p>
-    <h1>Chords<em>of 2027</em></h1>
+    <h1>Datum<em>2027</em></h1>
     <p class="deck hero__deck">Fifty-two progressions, one per week: from the first ii–V–I to
       the last symmetrical cycle. Every week is a single printed page: its form, its voice
       leading, its analysis, one thing to practise and one thing to hear. Seven ruled days
@@ -552,7 +580,7 @@ def index() -> str:
     <div class="hero__meta">
       <span class="label">52 weeks · 7 chapters · 5 spot inks</span>
       <a class="btn" href="reader.html">Read the book</a>
-      <a class="btn" href="datum.pdf">Print it (A4)</a>
+      <a class="btn" href="datum.pdf?v={V}">Print it (A4)</a>
     </div>
   </section>
 
@@ -572,7 +600,7 @@ def index() -> str:
   </section>
 </main>"""
     return shell(
-        "Datum · Chords of 2027",
+        "Datum · 2027",
         body,
         description="A weekly almanac of jazz harmony: 52 progressions, from the first ii–V–I to the last symmetrical cycle.",
     )
@@ -581,7 +609,7 @@ def index() -> str:
 def week_page(w: dict) -> str:
     body = f'<main class="wrap">{week_article(w, here="../")}</main>'
     return shell(
-        f'Week {pad2(w["n"])} · {w["title"]} — Chords of 2027',
+        f'Week {pad2(w["n"])} · {w["title"]} — Datum',
         body,
         here="../",
         cls="week-page",
@@ -592,7 +620,7 @@ def week_page(w: dict) -> str:
 
 def reader() -> str:
     body = f"""<main class="wrap">
-  <div class="reader" data-reader data-base="pages/">
+  <div class="reader" data-reader data-base="pages/" data-version="{V}">
     <div class="reader__bar">
       <button type="button" data-reader-prev aria-label="Previous page">←</button>
       <input class="reader__scrub" type="range" min="0" max="{max(0, len(PAGES) - 1)}" value="0" step="1" data-reader-scrub aria-label="Page">
@@ -604,10 +632,10 @@ def reader() -> str:
     <div class="reader__film" data-reader-film role="group" aria-label="All pages"></div>
   </div>
   <p class="faint" style="max-width:46rem;margin-top:1rem">The pages are the print edition, rendered
-    from the same PDF that goes to the printer. <a href="datum.pdf">The PDF</a> is 66 pages, A4 portrait.</p>
+    from the same PDF that goes to the printer. <a href="datum.pdf?v={V}">The PDF</a> is 66 pages, A4 portrait.</p>
 </main>"""
     return shell(
-        "The book — Chords of 2027",
+        "The book — Datum",
         body,
         description=f"The print edition, page by page: flip through all {len(PAGES)} pages.",
         script=True,
@@ -636,10 +664,10 @@ def print_page() -> str:
     margin is the binding edge on odd pages and the thumb edge on even ones. Printed in one
     pass the five spot inks come out grey. Print on coloured stock, or keep the greys as a
     proof.</p>
-  <p class="row"><a class="btn" href="datum.pdf">Download the PDF · A4</a>
+  <p class="row"><a class="btn" href="datum.pdf?v={V}">Download the PDF · A4</a>
      <a class="btn" href="reader.html">Or read it here</a></p>
 </main>"""
-    return shell("Print — Chords of 2027", body, description="The A4 PDF, and how to print and bind it.")
+    return shell("Print — Datum", body, description="The A4 PDF, and how to print and bind it.")
 
 
 def sitemap() -> str:

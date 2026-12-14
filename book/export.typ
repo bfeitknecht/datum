@@ -70,7 +70,7 @@
     json-str("subtitle") + ":" + json-str(ch.subtitle),
   )))
   obj((
-    json-str("title") + ":" + json-str("Chords of 2027") + ",",
+    json-str("title") + ":" + json-str("Datum") + ",",
     json-str("chapters") + ":[" + chs.join(",") + "],",
     json-str("weeks") + ":[" + all-weeks.map(week-json).join(",") + "]",
   ))

@@ -1,6 +1,6 @@
 # datum
 
-**Chords of 2027** — a weekly almanac of jazz harmony. Fifty-two progressions, one per
+**Datum** — a weekly almanac of jazz harmony for 2027. Fifty-two progressions, one per
 week, each on a single A4 page: form, voice leading, analysis, one thing to practise and
 one thing to hear.
 

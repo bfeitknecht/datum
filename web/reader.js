@@ -32,20 +32,24 @@
 
   const total = pages.length;
   const base = root.dataset.base || "pages/";
+  const version = root.dataset.version || "";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Structure of the book, so a page can say what it is.
   const FRONT = {
     1: { title: "Cover", note: "Five spot inks, and the title." },
     2: { title: "Title page" },
-    3: { title: "How to read a week", note: "The seven parts of a week page." },
-    4: { title: "The map", note: "Seven chapters, five inks, fifty-two weeks." },
+    3: { title: "How to read a week", note: "The eight parts of a week page." },
+    4: { title: "The year", note: "January to June, a day to a cell." },
+    5: { title: "The year", note: "July to December, a day to a cell." },
+    6: { title: "The map", note: "Seven chapters, five inks, fifty-two weeks." },
+    7: { title: "The circle", note: "Twelve keys in fifths, and their roots on the staves." },
   };
 
   // Chapter openers and week pages carry `folio` in the PDF. The site never needs to
   // guess: the book's own metadata is in data.json (week numbers + chapter starts), and
   // the pages before the first week are fixed by the apparatus.
-  const FRONT_MATTER = 4; // cover, title, how-to-read, map
+  const FRONT_MATTER = 7; // cover, title, how-to-read, two planner pages, the map, the circle
   const openers = [];
   let lastCh = 0;
   weeks.forEach((w) => {
@@ -81,7 +85,8 @@
   const clamp = (n) => Math.max(0, Math.min(total - 1, n));
 
   function url(page) {
-    return base + (pages[page] ? pages[page].file : pages[0].file);
+    const file = pages[page] ? pages[page].file : pages[0].file;
+    return base + file + (version ? `?v=${version}` : "");
   }
 
   // A two-layer stage: one image visible, one for the incoming page, so the turn can be
