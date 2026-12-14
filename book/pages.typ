@@ -7,6 +7,8 @@
 #import "chapters.typ": chapters
 #import "week.typ": week-dates, spaced-label, chapter-ink
 #import "lib.typ": chaos-into-order
+#import "notestrip.typ": staff, spell
+#import "harmony.typ": letter-to-pc
 
 // The page geometry itself lives in `main.typ`: a `set page` inside a function body only
 // reaches content inside that body, so per-page geometry has to be the document default
@@ -85,7 +87,7 @@
     grid(
       columns: (1fr, 1fr, 1fr),
       column-gutter: 4mm,
-      slug(("DATUM · EDITION 01", "SET IN FRAUNCES, INTER", "JETBRAINS MONO", "PRINTED A4 PORTRAIT")),
+      slug(("DATUM · EDITION 01", "SET IN FRAUNCES, INTER,", "JETBRAINS MONO, BRAVURA", "PRINTED A4 PORTRAIT")),
       slug(("52 WEEKS", "7 CHAPTERS", "5 SPOT INKS", "1 PAGE PER WEEK")),
       align(right + top, slug(("SET IN TYPST", "FROM ONE SET OF RECORDS", "THE SAME BOOK ON SCREEN"))),
     )
@@ -130,9 +132,9 @@
   text(font: sans, size: 22pt, weight: 500, tracking: -0.01em, fill: ink, [How to read a week])
   v(5mm)
   text(font: sans, size: 9.4pt, fill: ink-soft, [
-    Every week is one page, and every page has the same seven parts. Learn the order once and
-    you can read any week in thirty seconds and then spend the week on the music. Under the
-    title, each week also carries its own diary strip: seven days, with room to write.
+    Every week is one page, and every page has the same eight parts. Learn the order once and
+    you can read any week in thirty seconds, then spend the week on the music. Under the
+    title is your diary strip: seven days, with room to write.
   ])
   v(7mm)
 
@@ -153,13 +155,15 @@
   v(4mm)
   item(3, [The progression], [Real measures, with bar lines: the width of a chord cell is the time it lasts. A chord that fills a whole bar is as wide as the bar.])
   v(4mm)
-  item(4, [The pitch field], [The signature diagram. Twelve chromatic rungs, one column per chord. A dot marks a chord tone; the filled dot is the root and the ring is a guide tone — third or seventh. Read horizontally to see voice leading: a tone that stays is a straight line, a semitone is one rung.])
+  item(4, [Notes], [The roots of the chords on a treble and a bass staff, with clefs, at their written pitch. Read left to right and the progression is a bass line.])
   v(4mm)
-  item(5, [How it moves], [Three or four numbered observations about the harmony. These are the analysis; the numbers are in the order you should hear them.])
+  item(5, [The pitch field], [Twelve chromatic rungs, one column per chord. A dot marks a chord tone; the filled dot is the root. Read horizontally for voice leading: a held tone is a straight line, a semitone is one rung.])
   v(4mm)
-  item(6, [Practice], [One instruction, not a syllabus. Do it for the week and stop.])
+  item(6, [How it moves], [Three or four numbered observations about the harmony, in the order you should hear them.])
   v(4mm)
-  item(7, [Listen], [Two or three records. Prefer the earliest recording of a tune: the harmony is usually clearest before it has been reharmonised by everyone.])
+  item(7, [Practice], [One instruction, not a syllabus. Do it for the week and stop.])
+  v(4mm)
+  item(8, [Listen], [Two or three records. Prefer the earliest recording of a tune: the harmony is clearest before everyone has reharmonised it. The address in the foot of every page finds them on music.lab86.io.])
   v(6mm)
   line(length: 100%, stroke: (paint: rule, thickness: heavy))
   v(3mm)
@@ -340,4 +344,112 @@
       December, in the last days of week 52.
     ],
   )
+}
+
+// ---------------------------------------------------------------------------
+// The circle: the twelve keys, their relative minors, and the twelve roots drawn on the
+// staff. A reference page between the map and the first chapter.
+
+#let circle-keys = (
+  (maj: "C",  min: "a",  acc: "",    n: 0),
+  (maj: "G",  min: "e",  acc: "♯",   n: 1),
+  (maj: "D",  min: "b",  acc: "♯♯",  n: 2),
+  (maj: "A",  min: "f♯", acc: "♯♯♯", n: 3),
+  (maj: "E",  min: "c♯", acc: "♯♯♯♯", n: 4),
+  (maj: "B",  min: "g♯", acc: "♯♯♯♯♯", n: 5),
+  (maj: "G♭", min: "e♭", acc: "♭♭♭♭♭♭", n: 6),
+  (maj: "D♭", min: "b♭", acc: "♭♭♭♭♭", n: 5),
+  (maj: "A♭", min: "f",  acc: "♭♭♭♭", n: 4),
+  (maj: "E♭", min: "c",  acc: "♭♭♭", n: 3),
+  (maj: "B♭", min: "g",  acc: "♭♭", n: 2),
+  (maj: "F",  min: "d",  acc: "♭", n: 1),
+)
+
+#let circle-page() = {
+  base-page()
+  furniture(running: "The circle", folio: 6)
+  text(font: sans, size: 22pt, weight: 500, tracking: -0.01em, fill: ink, [The circle])
+  v(5mm)
+  block(width: 124mm, text(font: sans, size: 9.4pt, fill: ink-soft, [
+    Twelve keys in fifths. Clockwise adds a sharp, anticlockwise a flat. The outer name is
+    the major key, the inner name its relative minor.
+  ]))
+  v(6mm)
+
+  // Circle on the left, reading notes on the right.
+  let cx = 55mm
+  let cy = 56mm
+  let r = 35mm
+  let r-out = 47mm
+  let r-in = 24mm
+  let ring = block(width: 110mm, height: 112mm, {
+    place(left + top, dx: cx - r, dy: cy - r, box(width: 2 * r, height: 2 * r, stroke: (paint: rule, thickness: 1.1pt), radius: 50%))
+    // Ticks at each half-hour: the direction of fifths, clockwise.
+    for i in range(0, 12) {
+      let a = -90deg + i * 30deg + 15deg
+      let x0 = cx + (r - 1.8mm) * calc.cos(a)
+      let y0 = cy + (r - 1.8mm) * calc.sin(a)
+      let x1 = cx + (r + 1.8mm) * calc.cos(a)
+      let y1 = cy + (r + 1.8mm) * calc.sin(a)
+      place(left + top, dx: x0, dy: y0, line(start: (0pt, 0pt), end: (x1 - x0, y1 - y0), stroke: (paint: rule-soft, thickness: hair)))
+    }
+    for (i, k) in circle-keys.enumerate() {
+      let a = -90deg + i * 30deg
+      // Major, outside the ring: name, then the key signature in small type.
+      let xo = cx + r-out * calc.cos(a)
+      let yo = cy + r-out * calc.sin(a)
+      place(left + top, dx: xo - 12mm, dy: yo - 5.5mm, box(width: 24mm, height: 11mm, align(center + horizon, {
+        text(font: serif, size: 17pt, weight: 700, tracking: -0.01em, fill: ink, k.maj)
+        h(1.2mm)
+        text(font: mono, size: 5.8pt, weight: 500, fill: ink-faint, if k.n == 0 { "" } else { str(k.n) + k.acc })
+      })))
+      // Relative minor, inside the ring.
+      let xi = cx + r-in * calc.cos(a)
+      let yi = cy + r-in * calc.sin(a)
+      place(left + top, dx: xi - 10mm, dy: yi - 3mm, box(width: 20mm, height: 6mm, align(center + horizon, text(
+        font: serif, size: 9.2pt, weight: 400, style: "italic", fill: ink-soft, k.min + " min",
+      ))))
+    }
+    place(left + top, dx: cx - 15mm, dy: cy - 4.5mm, box(width: 30mm, height: 9mm, align(center + horizon, {
+      text(font: mono, size: 5.8pt, weight: 500, tracking: 0.1em, fill: ink-faint, "CLOCKWISE")
+      v(1mm)
+      linebreak()
+      text(font: mono, size: 5.8pt, weight: 500, tracking: 0.1em, fill: ink-faint, "UP A FIFTH")
+    })))
+  })
+
+  let note(head, body) = block({
+    text(font: sans, size: 8.6pt, weight: 600, fill: ink, head)
+    v(1mm)
+    linebreak()
+    text(font: sans, size: 8.2pt, fill: ink-soft, body)
+  })
+  let notes = block({
+    note([Clockwise is a fifth up], [C–G–D–A–E–B. This is the root motion of ii–V–I read backwards, and the bass of Autumn Leaves.])
+    v(6mm)
+    linebreak()
+    note([Anticlockwise is a fourth up], [D–G–C: the bass of every ii–V–I. Most standards are built from this direction.])
+    v(6mm)
+    linebreak()
+    note([Neighbours differ by one note], [Step one place and you change a single pitch: C major to G major is F to F♯.])
+    v(6mm)
+    linebreak()
+    note([Opposite is a tritone], [C and G♭, B and F. The two poles of the circle are the two poles of the dominant.])
+  })
+
+  grid(columns: (110mm, 1fr), column-gutter: 6mm, align: top, ring, notes)
+  v(4mm)
+
+  // The twelve roots in circle order, treble then bass: the circle as a line of notes.
+  let flats = (false, false, false, false, false, false, true, true, true, true, true, true)
+  let notes(oct) = circle-keys.enumerate().map(((i, k)) => {
+    let pc = letter-to-pc.at(k.maj.at(0)) + (if k.maj.contains("♭") { -1 } else if k.maj.contains("♯") { 1 } else { 0 })
+    let (letter, o, acc) = spell(calc.rem(pc, 12), octave: oct, flats: flats.at(i))
+    (letter: letter, oct: o, acc: acc)
+  })
+  text(font: mono, size: size-micro, weight: 500, tracking: 0.12em, fill: ink-soft, "THE TWELVE ROOTS IN CIRCLE ORDER · TREBLE THEN BASS")
+  v(2mm)
+  staff(notes(4), clef: "treble", ss: 1.42mm)
+  v(1mm)
+  staff(notes(3), clef: "bass", ss: 1.42mm)
 }

@@ -8,6 +8,7 @@
 #import "weeks.typ": all-weeks
 #import "week.typ": week-page
 #import "pages.typ": *
+#import "notestrip.typ": *
 
 #set document(title: "Datum — Chords of 2027", author: "Datum")
 #set page(
@@ -29,11 +30,13 @@
 #planner()
 #pagebreak()
 #map-page(all-weeks)
-
+#pagebreak()
+#circle-page()
 
 #{
+
   let last = 0
-  let pn = 7
+  let pn = 8
   for i in range(0, 52) {
     let w = all-weeks.at(i)
     if w.chapter != last {

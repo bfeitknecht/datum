@@ -105,6 +105,12 @@
     font-display: swap;
   }
   @font-face {
+    font-family: "Bravura";
+    src: url("fonts/Bravura.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
     font-family: "JetBrains Mono";
     src: url("fonts/jetbrains-mono-400.woff2") format("woff2");
     font-weight: 400;
@@ -910,6 +916,24 @@
     max-width: var(--measure);
   }
 
+  .listen__find {
+    display: inline-block;
+    margin-left: 0.6rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--rule-soft);
+    white-space: nowrap;
+  }
+
+  .listen__find:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+
   /* Pager */
   .pager {
     display: grid;
@@ -1283,5 +1307,44 @@
     .diary {
       grid-template-columns: repeat(4, 1fr);
     }
+  }
+}
+
+@layer datum.components {
+  /* The notes strip: the chord roots on treble and bass staves, same as in the book. */
+  .notes {
+    margin-block: 0.75rem clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .notes > .label {
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  .notes__staves {
+    display: grid;
+    gap: 0.35rem;
+    max-width: var(--measure);
+  }
+
+  .staff {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    color: var(--ink-soft);
+  }
+
+  .staff__glyph {
+    font-family: "Bravura";
+    fill: var(--ink);
+    color: var(--ink);
+  }
+
+  .notes__caption {
+    margin-top: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
   }
 }

@@ -11,6 +11,7 @@
 
 #import "theme.typ": *
 #import "harmony.typ": *
+#import "notestrip.typ": week-staffs, key-flats
 
 #let chapter-ink(ch) = inks.at(calc.rem(ch - 1, inks.len()))
 
@@ -110,6 +111,12 @@
 }
 
 // The progression, four bars to a line.
+// Long progressions take more bars to the line rather than shrinking the type: a week
+// with fourteen chords reads as four rows of four, a week with twenty-six as four rows of
+// seven, and both stay at a legible size.
+#let prog-per-row(n) = if n > 20 { 7 } else if n > 16 { 6 } else if n > 12 { 5 } else if n > 8 { 4 } else { 4 }
+#let prog-size(n) = if n > 16 { 14pt } else if n > 12 { 15pt } else { 17pt }
+
 #let progression(chords, meter: "4/4", ink: ink, per-row: 4, size: 17pt) = {
   let bars = into-bars(chords, meter)
   let per = beats-per-bar(meter)
@@ -158,7 +165,7 @@
   // strip that is guaranteed to fit; any room left over then makes the strip taller.
   let room = size.height - head-h - room-clear - band-gap - band-min
 
-  let ks = (1.0, 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60)
+  let ks = (1.0, 0.96, 0.92, 0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44, 0.40, 0.36, 0.32, 0.28, 0.24, 0.20)
   let chosen = ks.last()
   for k in ks {
     if measure(tail(k), width: size.width).height <= room {
@@ -270,8 +277,8 @@
         w.chords,
         meter: w.meter,
         ink: ink,
-        per-row: if w.chords.len() > 12 { 5 } else { 4 },
-        size: (if w.chords.len() > 12 { 15pt } else { 17pt }) * g,
+        per-row: prog-per-row(w.chords.len()),
+        size: prog-size(w.chords.len()) * calc.max(g, 0.68),
       )
       if w.numerals != none {
         v(2mm * g)
@@ -280,9 +287,13 @@
     })
 
     v(4.8mm * g + extra)
-    // 4. Pitch field
+    // 4. Notes on the staff
+    rail-row([Notes], week-staffs(w, ink: ink, ss: calc.max(0.62mm, 1.34mm * g)))
+
+    v(4.8mm * g + extra)
+    // 5. Pitch field
     rail-row([Pitch field], {
-      pitch-field(w.chords, ink: ink, row-height: 2.95mm * g)
+      pitch-field(w.chords, ink: ink, row-height: calc.max(1.7mm, 2.95mm * g))
       v(1.8mm * k)
       text(
         font: sans,
@@ -295,8 +306,8 @@
       )
     })
 
-    v(4.8mm * g + extra)
-    // 5. Analysis
+    v(4.4mm * g + extra)
+    // 6. Analysis
     rail-row([How it moves], {
       for (i, m) in w.moves.enumerate() {
         move(i + 1, m.at(0), m.at(1), ink: ink)
@@ -305,7 +316,7 @@
     })
 
     v(4.2mm * g + extra)
-    // 6. Practice
+    // 7. Practice
     rail-row([Practice], box(
       width: 100%,
       fill: overprint(ink, amount: 90%),
@@ -317,8 +328,10 @@
     ))
 
     v(2.6mm * g + extra)
-    // 7. Listen
-    rail-row([Listen], text(font: sans, size: size-small, fill: ink-soft, w.listen))
+    // 8. Listen
+    rail-row([Listen], {
+      text(font: sans, size: size-small, fill: ink-soft, w.listen)
+    })
   }
 
   // The head is the title block; the diary strip under it is the one part of the page that
@@ -328,6 +341,9 @@
 
   // Furniture
   place(bottom + left, dx: 0pt, dy: 7.5mm, text(font: mono, size: size-micro, weight: 500, tracking: 0.1em, fill: ink-faint, caps("Datum · Chords of 2027")))
+  // The listen link, in the foot: the only live link on the page, and it goes in the
+  // margin so a long week cannot collide with it.
+  place(bottom + left, dx: 52mm, dy: 7.5mm, link(listen-url, text(font: mono, size: size-micro, weight: 500, tracking: 0.08em, fill: ink-soft, caps("Hear these · " + listen-host))))
   if page-number != none {
     place(bottom + right, dx: 0pt, dy: 7.5mm, text(font: serif, size: size-small, weight: 500, fill: ink-soft, str(page-number)))
   }

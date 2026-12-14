@@ -17,8 +17,7 @@
     ],
     note: [
       Play each week in the written key, then in one key up and one down. Do not transpose
-      on paper; transpose by thinking about the numerals. That is the whole exercise of the
-      first chapter.
+      on paper; transpose by thinking about the numerals. That is the exercise of the first chapter.
     ],
   ),
   (

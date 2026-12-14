@@ -52,6 +52,10 @@
 #let size-small = 8pt
 #let size-micro = 6.6pt
 
+// Where to find the records: a link-matching service, printed as a slug.
+#let listen-url = "https://music.lab86.io/"
+#let listen-host = "music.lab86.io"
+
 // Rules
 #let hair = 0.4pt
 #let heavy = 1.6pt

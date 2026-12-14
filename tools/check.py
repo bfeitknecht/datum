@@ -45,9 +45,9 @@ def check_files() -> None:
     weeks = sorted((PUBLIC / "weeks").glob("*.html"))
     if len(weeks) != 52:
         fail(f"expected 52 week pages, found {len(weeks)}")
-    # Front matter: cover, title, how to read, the year planner (two pages), the map.
-    # Then seven chapter openers and 52 weeks.
-    front_matter = 1 + 1 + 1 + 2 + 1
+    # Front matter: cover, title, how to read, the year planner (two pages), the map and
+    # the circle. Then seven chapter openers and 52 weeks.
+    front_matter = 1 + 1 + 1 + 2 + 1 + 1
     expected = front_matter + 7 + 52
     pages = sorted((PUBLIC / "pages").glob("*.webp"))
     if len(pages) != expected:

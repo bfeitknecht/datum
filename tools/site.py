@@ -33,6 +33,7 @@ CHAPTERS: list[dict] = DATA["chapters"]
 PAGES: list[dict] = json.loads((WEB / "pages.json").read_text()) if (WEB / "pages.json").exists() else []
 
 ORIGIN = "https://datum.example.org"
+LISTEN_URL = "https://music.lab86.io/"
 
 HUE = ("fluoro", "cobalt", "sun", "mint", "pink")
 
@@ -53,9 +54,10 @@ def hue(chapter: int) -> str:
 def page_numbers() -> tuple[dict[int, int], dict[int, int]]:
     """Where each week and chapter starts in the print PDF (1-based).
 
-    Four front-matter pages, then for every chapter an opener and its weeks.
+    Seven front-matter pages (cover, title, how to read, two planner pages, the map, the
+    circle), then for every chapter an opener and its weeks.
     """
-    page, last = 4, 0
+    page, last = 7, 0
     week_at: dict[int, int] = {}
     chapter_at: dict[int, int] = {}
     for w in WEEKS:
@@ -70,6 +72,103 @@ def page_numbers() -> tuple[dict[int, int], dict[int, int]]:
 
 WEEK_PAGE, CHAPTER_PAGE = page_numbers()
 
+
+
+# ---------------------------------------------------------------- notes strip
+# The book prints a staff strip under each progression: the chord roots, in order, on a
+# treble and a bass staff with real clefs (Bravura). The screen edition draws the same
+# strip as an SVG with the same font, so the two editions match note for note.
+
+LETTER_INDEX = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
+LETTER_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb"}
+SHARP_SPELL = {0: ("C", 0), 1: ("C", 1), 2: ("D", 0), 3: ("D", 1), 4: ("E", 0), 5: ("F", 0),
+               6: ("F", 1), 7: ("G", 0), 8: ("G", 1), 9: ("A", 0), 10: ("A", 1), 11: ("B", 0)}
+FLAT_SPELL = {0: ("C", 0), 1: ("D", -1), 2: ("D", 0), 3: ("E", -1), 4: ("E", 0), 5: ("F", 0),
+              6: ("G", -1), 7: ("G", 0), 8: ("A", -1), 9: ("A", 0), 10: ("B", -1), 11: ("B", 0)}
+GLYPH_CLEF_TREBLE = "&#xE050;"
+GLYPH_CLEF_BASS = "&#xE062;"
+GLYPH_NOTE = "&#xE0A4;"
+GLYPH_SHARP = "&#xE262;"
+GLYPH_FLAT = "&#xE260;"
+
+
+def _root_pc(chord: dict) -> int:
+    root = str(chord["root"]).replace("♭", "b").replace("♯", "#")
+    pc = LETTER_PC[root[0]]
+    if root.endswith("b"):
+        pc -= 1
+    elif root.endswith("#"):
+        pc += 1
+    return pc % 12
+
+
+def _spell(pc: int, octave: int, flats: bool) -> tuple[str, int, int]:
+    letter, acc = (FLAT_SPELL if flats else SHARP_SPELL)[pc % 12]
+    if acc > 0 and letter == "B":
+        return letter, octave + 1, acc
+    return letter, octave, acc
+
+
+def _staff_pos(letter: str, octave: int, clef: str) -> int:
+    b_letter, b_oct = ("E", 4) if clef == "treble" else ("G", 2)
+    return (LETTER_INDEX[letter] + 7 * octave) - (LETTER_INDEX[b_letter] + 7 * b_oct)
+
+
+def _staff_svg(notes: list[tuple[str, int, int]], clef: str, *, ss: float = 6.0, width: float = 640.0) -> str:
+    """One staff: five lines, a Bravura clef, noteheads at their staff positions."""
+    ps = [_staff_pos(l, o, clef) for l, o, _ in notes]
+    clef_up, clef_down = (2.39, 4.63) if clef == "treble" else (-3.0, 4.54)
+    above = max(0.0, (max(ps + [8]) - 8) * 0.5, clef_up) * ss + 0.8 * ss
+    below = max(0.0, -(min(ps + [0])) * 0.5, clef_down) * ss + 0.8 * ss
+    staff_h = 4 * ss
+    total_h = staff_h + above + below
+    y_bottom = above + staff_h
+    size = 4 * ss
+    x0, x1 = 11.0 * ss, width - 4.0 * ss
+    n = len(ps)
+    parts = [f'<svg class="staff" viewBox="0 0 {width:.1f} {total_h:.1f}" role="img" aria-label="{clef} staff: the chord roots">']
+    for i in range(5):
+        y = y_bottom - i * ss
+        parts.append(f'<line x1="0" y1="{y:.2f}" x2="{width:.1f}" y2="{y:.2f}" stroke="currentColor" stroke-opacity="0.45" stroke-width="0.7"/>')
+    clef_line = 2 if clef == "treble" else 6
+    cy = y_bottom - clef_line * ss
+    parts.append(f'<text x="{0.7 * ss:.2f}" y="{cy:.2f}" class="staff__glyph" font-size="{size:.2f}">{GLYPH_CLEF_TREBLE if clef == "treble" else GLYPH_CLEF_BASS}</text>')
+    for i, (letter, octave, acc) in enumerate(notes):
+        frac = 0.0 if n <= 1 else i / (n - 1)
+        x = x0 + (x1 - x0) * frac
+        p = ps[i]
+        y = y_bottom - p * 0.5 * ss
+        if p < 0:
+            for j in range(1, (-p + 1) // 2 + 1):
+                ly = y_bottom + j * ss
+                parts.append(f'<line x1="{x - 1.9 * ss:.2f}" y1="{ly:.2f}" x2="{x + 1.9 * ss:.2f}" y2="{ly:.2f}" stroke="currentColor" stroke-opacity="0.6" stroke-width="0.7"/>')
+        if p > 8:
+            for j in range(1, (p - 8 + 1) // 2 + 1):
+                ly = y_bottom - (4 + j) * ss
+                parts.append(f'<line x1="{x - 1.9 * ss:.2f}" y1="{ly:.2f}" x2="{x + 1.9 * ss:.2f}" y2="{ly:.2f}" stroke="currentColor" stroke-opacity="0.6" stroke-width="0.7"/>')
+        parts.append(f'<text x="{x:.2f}" y="{y:.2f}" class="staff__glyph" font-size="{size:.2f}" text-anchor="middle" dominant-baseline="central">{GLYPH_NOTE}</text>')
+        if acc:
+            parts.append(f'<text x="{x - 2.6 * ss:.2f}" y="{y:.2f}" class="staff__glyph" font-size="{size:.2f}" text-anchor="middle" dominant-baseline="central">{GLYPH_SHARP if acc > 0 else GLYPH_FLAT}</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def notes_strip(w: dict) -> str:
+    flats = str(w["key"]).split(" ")[0].replace("♭", "b") in FLAT_KEYS
+    chords = w["chords"]
+    if len(chords) > 10:
+        chords = [chords[round(i * (len(chords) - 1) / 9)] for i in range(10)]
+    treble = [_spell(_root_pc(c), 4, flats) for c in chords]
+    bass = [_spell(_root_pc(c), 3, flats) for c in chords]
+    names = " ".join(str(c["sym"]) for c in chords)
+    return (
+        f'<section class="notes" aria-label="The chord roots on the staff">'
+        f'<span class="label">Notes</span>'
+        f'<div class="notes__staves">{_staff_svg(treble, "treble")}{_staff_svg(bass, "bass")}</div>'
+        f'<p class="notes__caption">{esc(names)}</p>'
+        f"</section>"
+    )
 
 # ---------------------------------------------------------------- fragments
 def nav(here: str = "") -> str:
@@ -88,7 +187,7 @@ def foot(here: str = "") -> str:
     return (
         '<footer class="site-foot"><div class="wrap row between">'
         "<span>Datum · Chords of 2027 · Edition 01</span>"
-        "<span>Set in Fraunces, Inter &amp; JetBrains Mono</span>"
+        "<span>Set in Fraunces, Inter, JetBrains Mono &amp; Bravura</span>"
         f'<a href="{here}datum.pdf">PDF · A4 portrait</a>'
         "</div></footer>"
     )
@@ -213,9 +312,11 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
   <dl class="spec-strip">{spec_html}</dl>
   {bars(w["chords"], per_row)}
   {numerals}
+  {notes_strip(w)}
   <section class="moves" aria-label="How it moves">{moves}</section>
   <aside class="drill"><span class="label">Practice</span><p>{esc(w["drill"])}</p></aside>
-  <p class="listen"><span class="label">Listen</span> {esc(w["listen"])}</p>
+  <p class="listen"><span class="label">Listen</span> {esc(w["listen"])}
+    <a class="listen__find" href="{LISTEN_URL}" rel="noopener">Hear these on music.lab86.io →</a></p>
   {open_link}
   {"".join(pager)}
 </article>"""
@@ -281,8 +382,9 @@ def index() -> str:
     <p class="label hero__eyebrow">A weekly almanac of jazz harmony · 2027</p>
     <h1>Chords<em>of 2027</em></h1>
     <p class="deck hero__deck">Fifty-two progressions, one per week: from the first ii–V–I to
-      the last symmetrical cycle. Each week is a single printed page — its form, its voice
-      leading, its analysis, one thing to practise and one thing to hear.</p>
+      the last symmetrical cycle. Every week is a single printed page: its form, its voice
+      leading, its analysis, one thing to practise and one thing to hear. Seven ruled days
+      on each page are yours to write in.</p>
     <hr class="rule rule--heavy hero__rule">
     <div class="ink-band"><span style="background:var(--fluoro)"></span><span style="background:var(--cobalt)"></span><span style="background:var(--sun)"></span><span style="background:var(--mint)"></span><span style="background:var(--pink)"></span></div>
     <div class="hero__meta">
@@ -340,7 +442,7 @@ def reader() -> str:
     <div class="reader__film" data-reader-film role="group" aria-label="All pages"></div>
   </div>
   <p class="faint" style="max-width:46rem;margin-top:1rem">The pages are the print edition, rendered
-    from the same PDF that goes to the printer. <a href="datum.pdf">The PDF</a> is 65 pages, A4 portrait.</p>
+    from the same PDF that goes to the printer. <a href="datum.pdf">The PDF</a> is 66 pages, A4 portrait.</p>
 </main>"""
     return shell(
         "The book — Chords of 2027",
@@ -357,21 +459,21 @@ def print_page() -> str:
         ("Paper", "Uncoated 120 gsm, warm white"),
         ("Inks", "Black + one spot ink per chapter"),
         ("Binding", "Saddle-stitch, or a bulldog clip"),
-        ("Type", "Fraunces, Inter, JetBrains Mono"),
+        ("Type", "Fraunces, Inter, JetBrains Mono, Bravura"),
     )
     spec_html = "".join(f"<div><span class=\"label\">{esc(k)}</span><p>{esc(v)}</p></div>" for k, v in specs)
     body = f"""<main class="wrap prose">
   <p class="label">The paper edition</p>
   <h1>Print it</h1>
-  <p class="deck">Sixty-five pages, A4 portrait, five spot inks, fifteen millimetres of margin
-    and a thirty-four millimetre rail. The PDF is the artefact; this page is only the envelope.</p>
+  <p class="deck">Sixty-six pages, A4 portrait, five spot inks, fifteen millimetres of margin
+    and a thirty-four millimetre rail. The PDF is the book; this page is only how to get it onto paper.</p>
   <div class="spec-strip">{spec_html}</div>
   <hr class="rule">
   <h2>Print without scaling</h2>
-  <p>Print at 100 % on A4 — never “fit to page”. The margins are deliberate: the outer margin
-    is the binding edge on odd pages and the thumb edge on even ones. If you print the whole
-    book in one pass the spot inks will all come out grey; print on coloured stock instead,
-    or accept the greys as a proof.</p>
+  <p>Print at 100 % on A4, never “fit to page”. The margins are set for binding: the outer
+    margin is the binding edge on odd pages and the thumb edge on even ones. Printed in one
+    pass the five spot inks come out grey. Print on coloured stock, or keep the greys as a
+    proof.</p>
   <p class="row"><a class="btn" href="datum.pdf">Download the PDF · A4</a>
      <a class="btn" href="reader.html">Or read it here</a></p>
 </main>"""
