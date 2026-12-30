@@ -1,8 +1,10 @@
 # The four issues, one for each quarter: 13 weeks, 32 pages, 8 sheets of A4.
+# `ground` is the colour of the posters, `right` is the colour of the right hand. The left hand is always black.
 
 [[issue]]
 name = "No Root"
-ink = "#A2E0FC"
+ground = "#A9DDF7"
+right = "#F0421C"
 deck = "The left hand, alone"
 rules = [
   [
@@ -26,7 +28,8 @@ goal = "On 4 April you can comp any ii–V–I with the left hand, play a jazz b
 
 [[issue]]
 name = "Two Hands"
-ink = "#CBBBFF"
+ground = "#F9B4CB"
+right = "#DE2A1B"
 deck = "Open voicings and first tunes"
 rules = [
   [
@@ -50,7 +53,8 @@ goal = "On 4 July you can play Blue Bossa and Misty alone, comp a minor blues an
 
 [[issue]]
 name = "Colour"
-ink = "#CDEDA3"
+ground = "#FFD338"
+right = "#0B8F5A"
 deck = "Altered, bright, modal, symmetrical"
 rules = [
   [
@@ -74,7 +78,8 @@ goal = "On 3 October you can colour any dominant in three ways, play Stella by S
 
 [[issue]]
 name = "Repertoire"
-ink = "#FFC2A1"
+ground = "#FF8248"
+right = "#2B2FC0"
 deck = "Thirteen tunes to play for people"
 rules = [
   [

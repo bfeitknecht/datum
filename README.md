@@ -3,8 +3,8 @@
 A year of jazz piano for 2027. Fifty-two weeks, one progression a week, written out for the hands: score, keyboards,
 voice leading, practice, tunes and records. For a player who knows the theory and wants it in the fingers.
 
-The design has three voices. A mathematics textbook (STIX Two) states the week as a proposition with a proof. A terminal
-(Commit Mono) keeps the log. The voices of each chord are snakes, and one that never moves is asleep.
+Each week is a poster of its own voice leading. Time goes right and pitch goes up, the left hand is black and the right
+hand has a colour. The typeface is Instrument Sans.
 
 | Issue         | Weeks    | What you learn                                             |
 | ------------- | -------- | ---------------------------------------------------------- |
@@ -13,7 +13,7 @@ The design has three voices. A mathematics textbook (STIX Two) states the week a
 | 3. Colour     | 27 to 39 | Altered and symmetrical sounds, modal tunes, Giant Steps   |
 | 4. Repertoire | 40 to 52 | Tunes to play for people, from All Blues to a Silent Night |
 
-The web edition is for <https://datum.0xbf.ch>. It plays each progression. The keys are `h`, `l` and the space bar.
+The web edition is for <https://datum.0xbf.ch>. It plays each progression. The arrow keys change the week, the space bar plays.
 
 ## Print
 

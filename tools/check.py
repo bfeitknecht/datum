@@ -35,7 +35,7 @@ def check_link(week: dict) -> list[str]:
     """The polyphony link must give back the records of the week."""
     payload = week["link"].partition("#v1.")[2]
     data = zlib.decompress(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)), -15)
-    if json.loads(data)["tracks"] != week["listen"]:
+    if json.loads(data.decode().replace("'", "’"))["tracks"] != week["listen"]:
         return [f"week {week['n']}: the polyphony link has other records"]
     return []
 
