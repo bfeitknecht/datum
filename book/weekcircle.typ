@@ -10,7 +10,20 @@
 #import "harmony.typ": *
 
 // Twelve keys in circle order: C, G, D, A, E, B, G♭, D♭, A♭, E♭, B♭, F.
-#let circle-names = ("C", "G", "D", "A", "E", "B", "G♭", "D♭", "A♭", "E♭", "B♭", "F")
+#let circle-names = (
+  "C",
+  "G",
+  "D",
+  "A",
+  "E",
+  "B",
+  "G♭",
+  "D♭",
+  "A♭",
+  "E♭",
+  "B♭",
+  "F",
+)
 
 // Position of a pitch class on the circle: C is 0, each fifth is one step clockwise.
 #let circle-pos(pc) = calc.rem(pc * 7, 12)
@@ -34,12 +47,6 @@
   "down a semitone",
 ).at(calc.rem(pc2 - pc1, 12))
 
-// "one step", "two steps" …
-#let step-words(n) = {
-  let w = ("no", "one", "two", "three", "four", "five", "six")
-  if n >= 0 and n < w.len() { w.at(n) + " step" + (if n == 1 { "" } else { "s" }) } else { str(n) + " steps" }
-}
-
 // The distinct root motions in a progression, most common first.
 #let distinct-steps(chords) = {
   let pcs = chords.map(c => pc-of(c))
@@ -52,7 +59,9 @@
     counts.insert(str(d), counts.at(str(d), default: 0) + 1)
   }
   let rows = order.map(d => {
-    let i = range(0, pcs.len() - 1).find(j => circle-step(circle-pos(pcs.at(j)), circle-pos(pcs.at(j + 1))) == d)
+    let i = range(0, pcs.len() - 1).find(j => (
+      circle-step(circle-pos(pcs.at(j)), circle-pos(pcs.at(j + 1))) == d
+    ))
     (d: d, n: counts.at(str(d)), i: i, from: pcs.at(i), to: pcs.at(i + 1))
   })
   // most frequent first, then in order of first appearance
@@ -63,13 +72,31 @@
   let rows = distinct-steps(chords)
   if rows.len() == 0 { return [One root on the page: no motion.] }
   let clause(r) = {
-    let times = if r.n == 1 { "" } else if r.n == 2 { " ×2" } else { " ×" + str(r.n) }
+    let times = if r.n == 1 {
+      ""
+    } else if r.n == 2 {
+      " ×2"
+    } else {
+      " ×" + str(r.n)
+    }
     interval-name(r.from, r.to) + times
   }
   let top = rows.slice(0, calc.min(4, rows.len()))
-  let body = top.map(clause).fold("", (acc, c) => if acc == "" { c } else { acc + "; " + c })
+  let body = top
+    .map(clause)
+    .fold("", (acc, c) => if acc == "" { c } else { acc + "; " + c })
   let rest = rows.len() - top.len()
-  if rest > 0 { body + "; and " + (if rest == 1 { "one" } else { str(rest) }) + " other step" + (if rest == 1 { "" } else { "s" }) } else { body }
+  if rest > 0 {
+    (
+      body
+        + "; and "
+        + (if rest == 1 { "one" } else { str(rest) })
+        + " other step"
+        + (if rest == 1 { "" } else { "s" })
+    )
+  } else {
+    body
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -129,7 +156,9 @@
           let d = circle-step(idxs.at(i), idxs.at(i + 1))
           if d != 0 { counts.insert(str(d), counts.at(str(d), default: 0) + 1) }
         }
-        let dsorted = dset.sorted(key: d => -counts.at(str(d), default: 0)).slice(0, calc.min(4, dset.len()))
+        let dsorted = dset
+          .sorted(key: d => -counts.at(str(d), default: 0))
+          .slice(0, calc.min(4, dset.len()))
         for (k, d) in dsorted.enumerate() {
           let rad = r * (0.78 - 0.105 * k)
           let n = calc.abs(d)
@@ -143,7 +172,9 @@
             let path = curve(
               stroke: (paint: ink, thickness: 0.6pt),
               curve.move((pts.at(0).at(0) * 1mm, pts.at(0).at(1) * 1mm)),
-              ..pts.slice(1).map(q => curve.line((q.at(0) * 1mm, q.at(1) * 1mm))),
+              ..pts
+                .slice(1)
+                .map(q => curve.line((q.at(0) * 1mm, q.at(1) * 1mm))),
             )
             place(left + top, dx: 0pt, dy: 0pt, path)
             let pe = pts.at(segs)
@@ -159,8 +190,14 @@
               place(left + top, dx: 0pt, dy: 0pt, polygon(
                 fill: ink,
                 (pe.at(0) * 1mm, pe.at(1) * 1mm),
-                ((pe.at(0) - ux * hlen - uy * hwing) * 1mm, (pe.at(1) - uy * hlen + ux * hwing) * 1mm),
-                ((pe.at(0) - ux * hlen + uy * hwing) * 1mm, (pe.at(1) - uy * hlen - ux * hwing) * 1mm),
+                (
+                  (pe.at(0) - ux * hlen - uy * hwing) * 1mm,
+                  (pe.at(1) - uy * hlen + ux * hwing) * 1mm,
+                ),
+                (
+                  (pe.at(0) - ux * hlen + uy * hwing) * 1mm,
+                  (pe.at(1) - uy * hlen - ux * hwing) * 1mm,
+                ),
               ))
             }
           }
@@ -173,33 +210,76 @@
           let n = visits.at(str(i), default: 0)
           if n > 0 {
             let rad = 0.95 + calc.min(n, 4) * 0.14
-            place(left + top, dx: (dx - rad) * 1mm, dy: (dy - rad) * 1mm, box(width: 2 * rad * 1mm, height: 2 * rad * 1mm, radius: 50%, fill: ink))
+            place(left + top, dx: (dx - rad) * 1mm, dy: (dy - rad) * 1mm, box(
+              width: 2 * rad * 1mm,
+              height: 2 * rad * 1mm,
+              radius: 50%,
+              fill: ink,
+            ))
           } else {
-            place(left + top, dx: (dx - 0.62) * 1mm, dy: (dy - 0.62) * 1mm, box(width: 1.24mm, height: 1.24mm, radius: 50%, stroke: (paint: rule-soft, thickness: 0.5pt)))
+            place(left + top, dx: (dx - 0.62) * 1mm, dy: (dy - 0.62) * 1mm, box(
+              width: 1.24mm,
+              height: 1.24mm,
+              radius: 50%,
+              stroke: (paint: rule-soft, thickness: 0.5pt),
+            ))
           }
           if idxs.len() > 0 and i == idxs.at(0) {
-            place(left + top, dx: (dx - 2.05) * 1mm, dy: (dy - 2.05) * 1mm, box(width: 4.1mm, height: 4.1mm, radius: 50%, stroke: (paint: ink, thickness: 0.7pt)))
+            place(left + top, dx: (dx - 2.05) * 1mm, dy: (dy - 2.05) * 1mm, box(
+              width: 4.1mm,
+              height: 4.1mm,
+              radius: 50%,
+              stroke: (paint: ink, thickness: 0.7pt),
+            ))
           }
           let (lx, ly) = pt(i, label-r)
-          place(left + top, dx: (lx - 5) * 1mm, dy: (ly - 1.75) * 1mm, box(width: 10mm, height: 3.5mm, align(center + horizon, text(
-            font: mono,
-            size: 4.9pt,
-            weight: if n > 0 { 700 } else { 400 },
-            fill: if n > 0 { ink } else { ink-faint },
-            name,
-          ))))
+          place(left + top, dx: (lx - 5) * 1mm, dy: (ly - 1.75) * 1mm, box(
+            width: 10mm,
+            height: 3.5mm,
+            align(center + horizon, text(
+              font: mono,
+              size: 4.9pt,
+              weight: if n > 0 { 700 } else { 400 },
+              fill: if n > 0 { ink } else { ink-faint },
+              name,
+            )),
+          ))
         }
       })
     },
     {
       let nr = uniq.len()
-      text(font: mono, size: 5.8pt, weight: 500, tracking: 0.06em, fill: ink, str(chords.len()) + " CHORDS · " + str(nr) + " ROOT" + (if nr == 1 { "" } else { "S" }) + " ON THE CIRCLE")
+      text(
+        font: mono,
+        size: 5.8pt,
+        weight: 500,
+        tracking: 0.06em,
+        fill: ink,
+        str(chords.len())
+          + " CHORDS · "
+          + str(nr)
+          + " ROOT"
+          + (if nr == 1 { "" } else { "S" })
+          + " ON THE CIRCLE",
+      )
       v(1.8mm)
       linebreak()
-      text(font: sans, size: 7.6pt, fill: ink-soft, [Root motion: ] + motion-summary(chords))
+      text(
+        font: sans,
+        size: 7.6pt,
+        fill: ink-soft,
+        [Root motion: ] + motion-summary(chords),
+      )
       v(1.6mm)
       linebreak()
-      text(font: mono, size: 5.0pt, weight: 500, tracking: 0.07em, fill: ink-faint, "CLOCKWISE: A FIFTH UP · ANTICLOCKWISE: A FIFTH DOWN")
+      text(
+        font: mono,
+        size: 5.0pt,
+        weight: 500,
+        tracking: 0.07em,
+        fill: ink-faint,
+        "CLOCKWISE: A FIFTH UP · ANTICLOCKWISE: A FIFTH DOWN",
+      )
     },
   ))
 }

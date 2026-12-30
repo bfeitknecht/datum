@@ -4,8 +4,6 @@
  * same: warm stock, five spot inks cycling by chapter, a serif for display, a grotesk for
  * text, a mono for anything that is a sign rather than a sentence, hairlines, and a
  * visible grid.
- *
- * Rules are in layers so thyme's own styles can be overridden without specificity games.
  */
 
 @layer datum.reset, datum.type, datum.layout, datum.components, datum.util, datum.reader;
@@ -149,7 +147,9 @@
     font-size: clamp(15px, 0.55vw + 13.4px, 17px);
     line-height: 1.55;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "kern" 1, "liga" 1;
+    font-feature-settings:
+      "kern" 1,
+      "liga" 1;
   }
 
   /* Chapter inks on the page and on any section that carries `data-chapter`. */
@@ -402,7 +402,6 @@
     gap: 1.5rem;
   }
 
-
   /* Week pages ----------------------------------------------------------- */
   html:has(.week-page) {
     background: var(--paper);
@@ -577,8 +576,16 @@
     overflow: hidden;
     /* measure paper: a 5 mm grid, as on the week pages */
     background-image:
-      repeating-linear-gradient(0deg, color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px, transparent 1px 5mm),
-      repeating-linear-gradient(90deg, color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px, transparent 1px 5mm);
+      repeating-linear-gradient(
+        0deg,
+        color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px,
+        transparent 1px 5mm
+      ),
+      repeating-linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--rule-soft) 55%, transparent) 0 1px,
+        transparent 1px 5mm
+      );
   }
 
   .chaos__knot i {
@@ -1087,8 +1094,18 @@
     inset: 0;
     pointer-events: none;
     background:
-      linear-gradient(90deg, rgb(0 0 0 / 0.08), transparent 6%, transparent 94%, rgb(0 0 0 / 0.05)),
-      radial-gradient(120% 80% at 50% 50%, transparent 70%, rgb(22 19 15 / 0.05));
+      linear-gradient(
+        90deg,
+        rgb(0 0 0 / 0.08),
+        transparent 6%,
+        transparent 94%,
+        rgb(0 0 0 / 0.05)
+      ),
+      radial-gradient(
+        120% 80% at 50% 50%,
+        transparent 70%,
+        rgb(22 19 15 / 0.05)
+      );
   }
 
   .reader__bar {

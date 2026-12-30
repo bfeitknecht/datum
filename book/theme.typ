@@ -1,7 +1,4 @@
-// datum/theme.typ — design tokens.
-//
-// One palette, one type system, shared by the printed pages (Typst) and the web build
-// (CSS variables are generated from these values, see build.py).
+// The design tokens: paper, inks, type, grid. web/styles.css has the same values.
 //
 // Direction: riso overprint on warm stock, with the Swiss grid keeping it honest.
 //   – spot inks printed as translucent shapes, multiplied where they overlap
@@ -44,10 +41,6 @@
 #let gutter = 6mm
 
 // Type scale (pt). Editorial, with a wide jump between display and body.
-#let size-display = 52pt
-#let size-h1 = 30pt
-#let size-h2 = 13pt
-#let size-h3 = 10.5pt
 #let size-body = 9.6pt
 #let size-small = 8pt
 #let size-micro = 6.6pt

@@ -1,18 +1,7 @@
-#!/usr/bin/env python3
-"""Content and build lint.
-
-Three kinds of check, all cheap:
-  – the site's files exist and every internal link resolves
-  – every class used in the HTML has a rule in styles.css (and vice versa)
-  – the prose in a week page is within the length the page was designed for
-
-Exit status 1 if anything is wrong, so this can gate a commit.
-"""
-from __future__ import annotations
+"""Check the build output: files, links, CSS classes, page count and text lengths. Run it with `just test`."""
 
 import json
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,33 +46,31 @@ def check_files() -> None:
         fail(f"expected the woff2 set, found {len(fonts)}")
 
 
-def check_calendar() -> None:
-    """Every week page must offer the writable diary strip, in print and on screen."""
-    if not (PUBLIC / "datum.pdf").exists():
-        fail("missing datum.pdf")
-    for html in sorted((PUBLIC / "weeks").glob("*.html")):
-        if 'class="diary"' not in html.read_text():
-            fail(f"{html.name} has no diary strip")
-            break
-
-
 def check_week_extras() -> None:
-    """Every week page carries the circle, the QR code and the external listen link."""
+    """Every week page has the diary strip, the circle, the QR code and the listen link."""
     for html in sorted((PUBLIC / "weeks").glob("*.html")):
         text = html.read_text()
+        if 'class="diary"' not in text:
+            fail(f"{html.name} has no diary strip")
+            break
         if 'class="circle-wrap"' not in text:
             fail(f"{html.name} has no circle of fifths")
             break
         if 'class="qr"' not in text:
             fail(f"{html.name} has no QR code")
             break
-        if "music.lab86.io/link/" not in text and "music.lab86.io/\"" not in text:
+        if "music.lab86.io/link/" not in text and 'music.lab86.io/"' not in text:
             fail(f"{html.name} has no lab86 listen link")
             break
 
 
 def check_links() -> None:
-    for html in [PUBLIC / "index.html", PUBLIC / "reader.html", PUBLIC / "print.html", *sorted((PUBLIC / "weeks").glob("*.html"))]:
+    for html in [
+        PUBLIC / "index.html",
+        PUBLIC / "reader.html",
+        PUBLIC / "print.html",
+        *sorted((PUBLIC / "weeks").glob("*.html")),
+    ]:
         text = html.read_text()
         base = html.parent
         for href in re.findall(r'(?:href|src)="([^"#:]+)"', text):
@@ -101,7 +88,12 @@ def check_classes() -> None:
     css = (PUBLIC / "styles.css").read_text()
     defined = set(re.findall(r"\.([a-zA-Z][\w-]*)", css))
     used: set[str] = set()
-    for html in [PUBLIC / "index.html", PUBLIC / "reader.html", PUBLIC / "print.html", *sorted((PUBLIC / "weeks").glob("*.html"))]:
+    for html in [
+        PUBLIC / "index.html",
+        PUBLIC / "reader.html",
+        PUBLIC / "print.html",
+        *sorted((PUBLIC / "weeks").glob("*.html")),
+    ]:
         for attr in re.findall(r'class="([^"]+)"', html.read_text()):
             used.update(attr.split())
     missing = sorted(used - defined)
@@ -110,11 +102,16 @@ def check_classes() -> None:
 
 
 def check_prose() -> None:
-    data = json.loads((ROOT / "web" / "data.json").read_text())
+    data = json.loads((ROOT / "build" / "data.json").read_text())
     for w in data["weeks"]:
         where = f"week {w['n']:02d}"
-        for key, limit in (("thesis", LIMITS["thesis"]), ("drill", LIMITS["drill"]), ("listen", LIMITS["listen"]),
-                           ("subtitle", LIMITS["subtitle"]), ("title", LIMITS["title"])):
+        for key, limit in (
+            ("thesis", LIMITS["thesis"]),
+            ("drill", LIMITS["drill"]),
+            ("listen", LIMITS["listen"]),
+            ("subtitle", LIMITS["subtitle"]),
+            ("title", LIMITS["title"]),
+        ):
             n = len(w[key])
             if n > limit:
                 fail(f"{where}: {key} is {n} chars (limit {limit})")
@@ -129,7 +126,6 @@ def check_prose() -> None:
 
 def main() -> int:
     check_files()
-    check_calendar()
     check_week_extras()
     check_links()
     check_classes()

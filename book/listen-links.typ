@@ -1,12 +1,5 @@
-// datum/listen-links.typ — one music.lab86.io link page per week.
-//
-// The first record named in a week's listen line is "the piece under study". Each week
-// maps to a lab86 link page for that recording (a Spotify track id resolved through
-// music.lab86.io's search API, see tools/resolve-listen.py); the page lists the record
-// on every service. Week 52 has no single record, so it points at the converter itself.
-//
-// Regenerate with:  .venv/bin/python tools/resolve-listen.py   (needs network)
-
+// One music.lab86.io page per week, for the first record of its listen line.
+// Written by `just generate --links`. Do not edit.
 #let listen-links = (
   "1": "https://music.lab86.io/link/spotify/track/1tSzm6vk58gS0NZwYS18W0",
   "2": "https://music.lab86.io/link/spotify/track/7f4svguucdFTOv6gOjOvhO",

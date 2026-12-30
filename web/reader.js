@@ -42,8 +42,14 @@
     3: { title: "How to read a week", note: "The eight parts of a week page." },
     4: { title: "The year", note: "January to June, a day to a cell." },
     5: { title: "The year", note: "July to December, a day to a cell." },
-    6: { title: "The map", note: "Seven chapters, five inks, fifty-two weeks." },
-    7: { title: "The circle", note: "Twelve keys in fifths, and their roots on the staves." },
+    6: {
+      title: "The map",
+      note: "Seven chapters, five inks, fifty-two weeks.",
+    },
+    7: {
+      title: "The circle",
+      note: "Twelve keys in fifths, and their roots on the staves.",
+    },
   };
 
   // Chapter openers and week pages carry `folio` in the PDF. The site never needs to
@@ -59,7 +65,8 @@
 
   // The chapter tagline, so an opener can be captioned without a second fetch.
   const chapterTag = new Map();
-  if (book.chapters) book.chapters.forEach((c) => chapterTag.set(c.n, c.subtitle));
+  if (book.chapters)
+    book.chapters.forEach((c) => chapterTag.set(c.n, c.subtitle));
   const tagOf = (n) => chapterTag.get(n) || "";
 
   // Walk the book in order: front matter, then for each chapter its opener and its weeks.
@@ -79,13 +86,18 @@
       });
       prevChapter = w.chapter;
     }
-    outline.push({ kind: "week", week: w, title: w.title, note: `Week ${String(w.n).padStart(2, "0")}` });
+    outline.push({
+      kind: "week",
+      week: w,
+      title: w.title,
+      note: `Week ${String(w.n).padStart(2, "0")}`,
+    });
   });
 
   const clamp = (n) => Math.max(0, Math.min(total - 1, n));
 
   function url(page) {
-    const file = pages[page] ? pages[page].file : pages[0].file;
+    const file = pages[page] || pages[0];
     return base + file + (version ? `?v=${version}` : "");
   }
 
@@ -128,16 +140,29 @@
     if (entry.kind === "chapter") {
       return {
         title: `Chapter ${String(entry.chapter).padStart(2, "0")} · ${entry.title}`,
-        html: `<strong>Chapter ${String(entry.chapter).padStart(2, "0")} · ${esc(entry.title)}</strong> — ${
-          esc(entry.subtitle || "")
-        }`,
+        html: `<strong>Chapter ${String(entry.chapter).padStart(2, "0")} · ${esc(entry.title)}</strong> — ${esc(
+          entry.subtitle || "",
+        )}`,
       };
     }
-    return { title: entry.title, html: `<strong>${esc(entry.title)}</strong>${entry.note ? ` — ${esc(entry.note)}` : ""}` };
+    return {
+      title: entry.title,
+      html: `<strong>${esc(entry.title)}</strong>${entry.note ? ` — ${esc(entry.note)}` : ""}`,
+    };
   }
 
   function esc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    return String(s == null ? "" : s).replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    );
   }
 
   function paint(page, direction) {
@@ -186,7 +211,9 @@
     markFilm(page);
     preloadAround(page, 6);
     const entries = Array.from(film ? film.children : []);
-    entries.forEach((b, i) => b.setAttribute("aria-current", i === page ? "true" : "false"));
+    entries.forEach((b, i) =>
+      b.setAttribute("aria-current", i === page ? "true" : "false"),
+    );
     // Remember the page without polluting the history with every turn.
     const href = new URL(window.location.href);
     href.searchParams.set("p", String(page + 1));
@@ -203,7 +230,11 @@
       const r = active.getBoundingClientRect();
       const fr = film.getBoundingClientRect();
       if (r.left < fr.left || r.right > fr.right) {
-        active.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
+        active.scrollIntoView({
+          block: "nearest",
+          inline: "center",
+          behavior: reduce ? "auto" : "smooth",
+        });
       }
     }
   }
@@ -220,7 +251,7 @@
       b.type = "button";
       b.setAttribute("aria-label", `Page ${i + 1}`);
       const img = document.createElement("img");
-      img.src = base + p.file;
+      img.src = base + p + (version ? `?v=${version}` : "");
       img.loading = "lazy";
       img.alt = "";
       b.append(img);
@@ -289,7 +320,8 @@
 
   // Where to open: ?p=23 (1-based, as printed).
   const wanted = Number(new URLSearchParams(location.search).get("p"));
-  const startPage = Number.isFinite(wanted) && wanted > 0 ? clamp(wanted - 1) : 0;
+  const startPage =
+    Number.isFinite(wanted) && wanted > 0 ? clamp(wanted - 1) : 0;
   layers[front].src = url(startPage);
   layers[front].style.opacity = "1";
   layers[front].style.zIndex = "1";

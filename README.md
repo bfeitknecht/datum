@@ -1,80 +1,56 @@
 # datum
 
-**Datum** — a weekly almanac of jazz harmony for 2027. Fifty-two progressions, one per
-week, each on a single A4 page: form, voice leading, analysis, one thing to practise and
-one thing to hear.
+A weekly almanac of jazz harmony for 2027. Fifty-two progressions, one for each week, one A4 page each: form, voice
+leading, analysis, one thing to practise, one thing to hear, and seven ruled days to write in.
 
-Two editions, one source:
+One source, two editions:
 
-- **print** — `build/datum.pdf`, 65 pages, A4 portrait, five spot inks, set in Fraunces,
-  Inter and JetBrains Mono
-- **screen** — `build/public/`, a static site: the same book as text, plus a facsimile
-  reader that flips through the printed pages
+- **Print**: `build/datum.pdf`, 66 pages, A4 portrait.
+- **Screen**: `build/public/`, a static site with the same text and a reader for the print pages.
 
-```
-book/            the print edition, in Typst
-  theme.typ        paper, ink, type, grid
-  harmony.typ      pitch classes, chord qualities, the scale table
-  weekcircle.typ   the week's progression on the circle of fifths
-  notestrip.typ    treble and bass staves of the chord roots (Bravura)
-  week.typ         one week → one page (with a fitter so a long week still fits)
-  weeks.typ        weeks 1–36      weeks-b.typ  weeks 37–52
-  chapters.typ     the seven chapters
-  pages.typ        cover, title, how to read, the year planner, the map, chapter openers
-  main.typ         the driver
-  export.typ       the book as JSON, for the site
-web/             the screen edition
-  data.py          Typst export → data.json (one source of truth)
-  pages.json       the facsimile list (written by the build)
-  styles.css       the print design, translated
-  reader.js        the flip book: keys, scrubber, filmstrip, deep links
-tools/           the build
-  build.py         all / book / pages / web / preview
-  site.py          HTML, one page per week
-  check.py         links, classes, prose length
-  make-data-js.py  data.json → data.js
+## Use
+
+The tools come from the Nix flake (`direnv allow` once, or `nix develop`).
+
+```nu
+just                    # list the commands
+just serve              # the web edition with live reload on http://127.0.0.1:8080
+just build              # the PDF and the web edition in build/
+just check              # everything CI runs
+just generate --links   # find the records again after a change to the listen lines
+just generate --fonts   # download the pinned fonts
 ```
 
-## Build
+## Layout
 
-```sh
-tools/bootstrap.sh             # once: the Typst bindings, the packages, the fonts
-.venv/bin/python tools/build.py        # book + pages + site, into build/
-.venv/bin/python tools/build.py web    # just the site (after content changes)
-.venv/bin/python tools/check.py        # lint: links, CSS classes, prose length
+```text
+book/                 the book, in Typst
+  weeks.typ           weeks 1 to 36
+  weeks-b.typ         weeks 37 to 52
+  chapters.typ        the seven chapters
+  week.typ            one week to one page
+  pages.typ           cover, front matter, year planner, chapter openers
+  notestrip.typ       the staves with the chord roots
+  weekcircle.typ      the circle of fifths of a week
+  harmony.typ         chord symbols and pitch classes
+  theme.typ           paper, inks, type, grid
+  main.typ            the whole book
+  export.typ          the book as data, for the web edition
+web/                  styles and the reader script
+tools/                build.py, site.py, check.py, links.py, fonts.py
+assets/fonts/         the fonts and their licenses
 ```
 
-`build/public/` is the deployable site; `build/datum.pdf` is the printable one. Serve it
-with anything, e.g. `python3 -m http.server -d build/public 8000`.
+## Edit a week
 
-## The book is also a calendar
+A week is a record in `book/weeks.typ` or `book/weeks-b.typ`. A chord is `(root: "D", qual: "m7", beats: 4)`.
+`beats` is 4 by default. The names of the qualities are in `book/harmony.typ`. A list with one chord needs a comma at
+its end: `chords: ((root: "D", qual: "m7", beats: 48),)`.
 
-Each week page carries a **diary strip** under the thesis: the seven days of that week,
-dated, ruled, and blank underneath — room for the gig, the lesson, the thing you meant to
-practise. Two planner spreads at the front give the whole year as twelve month grids, every
-day a cell, each cell numbered with its chord week. The screen edition shows the same strip
-on every week page (`tools/site.py: diary()`), so the two editions stay the same book.
+A week must stay on one page. `fit-page` in `book/week.typ` makes a full week tighter. It gives the free space of a
+short week to the diary strip first and then to the gaps. `just test` fails if a text is too long or the page count
+changes.
 
-## How the week page holds its shape
+## License
 
-Every week is one page, and the page is not allowed to break. `fit-page` measures the stack
-of rows below the head against the space left by the head *and the smallest useful diary
-strip*; if it would not fit, it rebuilds with tighter leading, gap and type down to a factor
-of 0.60 — then places the result in a block exactly the height of the text area. Whatever
-slack is left over first makes the diary strip taller (up to 24 mm) and then widens the six
-vertical gaps, so a short week looks spare rather than stretched. No clipping, no orphaned
-`LISTEN` block on page *n+1*.
-
-One trap worth knowing: a `set page(...)` inside a page function only reaches that
-function's body. Page geometry has to be the document default in `main.typ`, and full-bleed
-elements use `place` offset by the margin, not `page(margin: 0mm)`.
-
-## Editing content
-
-Weeks are records in `book/weeks.typ` / `book/weeks-b.typ`:
-`n, chapter, title, subtitle, thesis, key, mode, meter, tempo, form, chords, numerals,
-moves, drill, listen`. Chords are `(root: "D", qual: "m7", beats: 4)` — and a single-chord
-list needs the inner comma: `chords: ((root: "D", qual: "m7", beats: 48),)`.
-
-After changing a week, rebuild: the PDF, the facsimiles and the site all come from the
-same records.
+[MIT](LICENSE) for the code. The fonts have the SIL Open Font License, see `assets/fonts/OFL-*.txt`.

@@ -1,11 +1,14 @@
+# Common
+.DS_Store
+.direnv/
+.private/
+result
+result-*
+
 # Build output
 build/
-public/
-# Local toolchain (see tools/bootstrap.sh)
-.venv/
-.cache/
-# OS noise
-.DS_Store
 
-# Rendered review artefacts
-build/scratch/
+# Python
+.venv/
+__pycache__/
+.ruff_cache/

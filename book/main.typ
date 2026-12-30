@@ -1,6 +1,4 @@
-// datum/book/main.typ — the printed book.
-//
-//   tools/build.py  →  build/datum.pdf   (A4 portrait: apparatus + 52 week pages)
+// The printed book: the front matter, then seven chapters with 52 weeks.
 
 #import "theme.typ": *
 #import "harmony.typ": *
@@ -10,11 +8,19 @@
 #import "pages.typ": *
 #import "notestrip.typ": *
 
-#set document(title: "Datum — a weekly almanac of jazz harmony, 2027", author: "Datum")
+#set document(
+  title: "Datum — a weekly almanac of jazz harmony, 2027",
+  author: "Datum",
+)
 #set page(
   width: page-width,
   height: page-height,
-  margin: (top: margin-top, bottom: margin-bottom, left: margin-left, right: margin-right),
+  margin: (
+    top: margin-top,
+    bottom: margin-bottom,
+    left: margin-left,
+    right: margin-right,
+  ),
   fill: paper,
 )
 #set text(font: sans, size: size-body, fill: ink, lang: "en")
@@ -34,7 +40,6 @@
 #circle-page()
 
 #{
-
   let last = 0
   let pn = 8
   for i in range(0, 52) {
