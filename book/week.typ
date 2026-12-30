@@ -1,550 +1,291 @@
-// datum/week.typ — one week of the almanac: a single A4 portrait page.
-//
-//   ┌──┬────────┬──────────────────────────────────────────┐
-//   │  │ W07    │  title · deck · thesis                   │
-//   │in│ Feb    │  progression strip                       │
-//   │k │ key    │  notes · circle · analysis                │
-//   │  │ meter  │  analysis · drill · listening            │
-//   └──┴────────┴──────────────────────────────────────────┘
-//
-// Everything is data: `weeks.typ` holds 52 records, this file turns one into a page.
+// One week: a spread. The left page is for the eyes and the hands, the right page is for the head.
 
-#import "theme.typ": *
-#import "harmony.typ": *
-#import "notestrip.typ": week-staffs
-#import "weekcircle.typ": week-circle
-#import "listen-links.typ": listen-links
 #import "@preview/tiaoma:0.3.0": qrcode
+#import "theme.typ": *
 
-// Mon 4 Jan 2027 is the Monday of ISO week 1.
-#let week-days(n) = {
-  let monday = (
-    datetime(year: 2027, month: 1, day: 4) + duration(days: 7 * (n - 1))
+#let width = page-width - 2 * margin
+#let circle-of-fifths = (
+  "C",
+  "F",
+  "B♭",
+  "E♭",
+  "A♭",
+  "D♭",
+  "G♭",
+  "B",
+  "E",
+  "A",
+  "D",
+  "G",
+)
+
+#let dates(week) = {
+  let (first, last) = (
+    read-date(week.days.first()),
+    read-date(week.days.last()),
   )
-  range(0, 7).map(i => monday + duration(days: i))
-}
-
-// "04.01.2027-10.01.2027": Monday and Sunday of the week, each DD.MM.YYYY.
-#let week-dates(n) = {
-  let days = week-days(n)
-  let f(d) = pad2(d.day()) + "." + pad2(d.month()) + "." + str(d.year())
-  (f(days.at(0)), f(days.at(6)))
-}
-
-#let spaced-label(body, color: ink-soft) = text(
-  font: mono,
-  size: size-micro,
-  weight: 500,
-  tracking: 0.14em,
-  fill: color,
-  caps(body),
-)
-
-// A small two-line label/value block, grid-exact so stacks never drift.
-#let kv(k, val, ink: ink, k-ink: ink-faint, v-size: 8.6pt) = grid(
-  rows: auto,
-  row-gutter: 0.9mm,
-  text(
-    font: mono,
-    size: size-micro,
-    weight: 500,
-    tracking: 0.14em,
-    fill: k-ink,
-    caps(k),
-  ),
-  text(font: sans, size: v-size, weight: 500, fill: ink, val),
-)
-
-// The spec strip: key, mode, meter, tempo, form across the text block.
-#let spec-strip(items, ink: ink) = {
-  let cells = items.map(((k, v)) => kv(k, v, ink: ink, v-size: 8.2pt))
-  grid(columns: (1fr,) * items.len(), stroke: (
-      top: heavy,
-    ), row-gutter: 0pt, ..cells.map(c => box(
-      inset: (top: 2.4mm, bottom: 1.5mm, x: 0pt),
-      width: 100%,
-      c,
-    )))
-}
-
-// Beats in a bar, from a meter such as "4/4". In "12/8" a beat is three eighths.
-#let beats-per-bar(meter) = {
-  let t = if type(meter) == str { meter } else { meter.text }
-  let m = t.match(regex("^([0-9]+)/([0-9]+)$"))
-  if m == none {
-    4
+  let from = first.display(if first.month() == last.month() {
+    "[day padding:none]"
   } else {
-    if m.captures.at(1) == "8" {
-      calc.quo(int(m.captures.at(0)), 3)
-    } else {
-      int(m.captures.at(0))
+    "[day padding:none] [month repr:short]"
+  })
+  from + "–" + last.display("[day padding:none] [month repr:short] [year]")
+}
+
+/// Each different voicing of the week, in order.
+#let voicings(week) = {
+  let seen = ()
+  let out = ()
+  for chord in week.chords {
+    let key = chord.symbol + chord.notes.map(n => n.name).join()
+    if key not in seen {
+      seen.push(key)
+      out.push(chord)
     }
   }
+  out
 }
 
-// Group a chord list into bars. Chords with `beats` that cross a bar line are split,
-// so `(root: "C", qual: "maj7", beats: 8)` in 4/4 fills two bars.
-#let into-bars(chords, meter) = {
-  let per = beats-per-bar(meter)
-  let bars = ()
-  let bar = ()
-  let filled = 0
-  for c in chords {
-    let left = c.at("beats", default: 4)
-    while left > 0 {
-      let take = calc.min(left, per - filled)
-      bar.push((chord: c, beats: take))
-      filled += take
-      left -= take
-      if filled == per {
-        bars.push(bar)
-        bar = ()
-        filled = 0
-      }
-    }
+#let keyboards(week, accent) = {
+  let black = (1, 3, 6, 8, 10)
+  let shapes = voicings(week)
+  let midi = shapes.map(c => c.notes.map(n => n.midi)).flatten()
+  // From C or F to B or E, so all keyboards of a week are the same.
+  let low = calc.min(..midi)
+  while calc.rem(low, 12) not in (0, 5) { low -= 1 }
+  let high = calc.max(..midi)
+  while calc.rem(high, 12) not in (4, 11) { high += 1 }
+  let columns = if shapes.len() <= 3 {
+    3
+  } else if shapes.len() <= 8 {
+    4
+  } else if shapes.len() <= 10 {
+    5
+  } else {
+    6
   }
-  if bar.len() > 0 { bars.push(bar) }
-  bars
-}
-
-// A chord symbol, sized to the editorial voice.
-#let sym(c, ink: ink, size: 17pt) = text(
-  font: serif,
-  size: size,
-  weight: 600,
-  tracking: -0.01em,
-  fill: ink,
-  chord-sym(c),
-)
-
-// One bar: chords separated by hairline beats, framed above and below.
-#let bar-cell(bar, per, ink: ink, size: 17pt) = {
-  set text(font: mono, size: size-micro)
-  let inner = bar.map(((chord, beats)) => box(
-    width: 100% * beats / per,
-    inset: (y: 1.9mm, x: 0.8mm),
-    align(center, sym(chord, ink: ink, size: size)),
-  ))
-  box(
-    width: 100%,
-    stroke: (top: heavy, bottom: hair),
-    grid(columns: bar.map(((chord, beats)) => (
-        1fr * beats
-      )), column-gutter: 0pt, ..inner),
-  )
-}
-
-// The progression, four bars to a line.
-// Long progressions take more bars to the line rather than shrinking the type: a week
-// with fourteen chords reads as four rows of four, a week with twenty-six as four rows of
-// seven, and both stay at a legible size.
-#let prog-per-row(n) = if n > 20 {
-  7
-} else if n > 16 {
-  6
-} else if n > 12 {
-  5
-} else if n > 8 {
-  4
-} else {
-  4
-}
-#let prog-size(n) = if n > 16 { 14pt } else if n > 12 { 15pt } else { 17pt }
-
-#let progression(chords, meter: "4/4", ink: ink, per-row: 4, size: 17pt) = {
-  let bars = into-bars(chords, meter)
-  let per = beats-per-bar(meter)
-  let rows = ()
-  for i in range(0, bars.len(), step: per-row) {
-    rows.push(bars.slice(i, calc.min(i + per-row, bars.len())))
-  }
-  let cells = ()
-  for r in rows {
-    for b in r { cells.push(bar-cell(b, per, ink: ink, size: size)) }
-    for _ in range(0, per-row - r.len()) { cells.push(box()) }
-  }
-  grid(columns: (1fr,)
-      * per-row, column-gutter: 2.6mm, row-gutter: 3.4mm, ..cells)
-}
-
-// One numbered analysis point.
-#let move(n, head, body, ink: ink) = grid(
-  columns: (5.5mm, 1fr),
-  column-gutter: 2mm,
-  align(left + top, text(
-    font: mono,
-    size: 7pt,
-    weight: 700,
-    fill: ink,
-    pad2(n),
-  )),
-  align(left + top, {
-    text(font: sans, size: size-small, weight: 600, fill: ink, head)
-    linebreak()
-    text(font: sans, size: size-small, weight: 400, fill: ink-soft, body)
-  }),
-)
-
-// ---------------------------------------------------------------------------
-
-// A row whose rail label floats in the margin instead of taking part in the row height.
-#let rail-row(label, body) = block(width: 100%, {
-  if label != none {
-    place(left + top, dx: 0pt, dy: 0.2mm, box(
-      width: rail-width,
-      spaced-label(label),
-    ))
-  }
-  pad(left: rail-width + gutter, body)
-})
-
-// Fit a head and a tail into the text block, then share the slack between the tail's gaps.
-// The tail is measured once per candidate squeeze (at most eight times, and usually once);
-// the leftover is handed out arithmetically, since `v(x)` adds exactly x. Measuring the
-// stack repeatedly is the one expensive thing in this file — a bisection here once took
-// five minutes for one book.
-#let fit-page(
-  head,
-  tail,
-  room-clear: 13mm,
-  gaps: 6,
-  band: none,
-  band-min: 11mm,
-  band-gap: 5mm,
-  band-max: 24mm,
-) = layout(size => {
-  let head-h = measure(head, width: size.width).height
-  // Layout once with the smallest useful diary strip, so a dense week is fitted against a
-  // strip that is guaranteed to fit; any room left over then makes the strip taller.
-  let room = size.height - head-h - room-clear - band-gap - band-min
-
-  let ks = (
-    1.0,
-    0.96,
-    0.92,
-    0.88,
-    0.84,
-    0.80,
-    0.76,
-    0.72,
-    0.68,
-    0.64,
-    0.60,
-    0.56,
-    0.52,
-    0.48,
-    0.44,
-    0.40,
-    0.36,
-    0.32,
-    0.28,
-    0.24,
-    0.20,
-  )
-  let chosen = ks.last()
-  for k in ks {
-    if measure(tail(k), width: size.width).height <= room {
-      chosen = k
-      break
-    }
-  }
-
-  let need = measure(tail(chosen), width: size.width).height
-  let slack = calc.max(0pt, room - need)
-  let band-h = calc.min(band-max, band-min + slack)
-  // Whatever is still spare after the taller strip goes into the six gaps. A short week
-  // should look spare, not stretched.
-  let extra = calc.min(calc.max(0pt, slack - (band-h - band-min)), 84mm) / gaps
-
-  block(width: size.width, height: size.height, {
-    head
-    if band != none {
-      v(band-gap)
-      band(band-h)
-    }
-    tail(chosen, extra: extra)
-  })
-})
-
-// The calendar band: the week as a diary, Monday to Sunday across the full measure. Each
-// column carries its day and date at the top and blank space below to write into; the
-// hairlines are printed light on purpose, so your pen dominates the page.
-#let calendar(w, ink: ink, height: 18mm) = {
-  let days = week-days(w.n)
-  let labels = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
-  block(width: 100%, {
-    set text(font: mono, size: 5.8pt, weight: 500, tracking: 0.04em)
-    grid(
-      columns: (1fr,) * 7,
-      rows: (auto, height),
-      stroke: (left: hair + rule-soft),
-      ..days
-        .enumerate()
-        .map(((i, d)) => align(left + bottom, pad(left: 1.4mm, bottom: 1.2mm, {
-          text(fill: ink-faint, labels.at(i))
-          h(1mm)
-          text(fill: ink-soft, str(d.day()))
-        }))),
-      ..range(0, 7).map(_ => box(width: 100%, height: 100%)),
-    )
-    line(length: 100%, stroke: (paint: rule-soft, thickness: hair))
-  })
-}
-
-// The QR code for a week's record: the lab86 link page (every service) for the first
-// recording in the listen line. Week 52 points at lab86 itself.
-// Black, so that every phone can read it.
-#let listen-qr(w) = {
-  let url = listen-links.at(str(w.n), default: listen-url)
-  block({
-    box(
-      stroke: (paint: rule-soft, thickness: 0.5pt),
-      inset: 1.1mm,
-      qrcode(url, width: 12.4mm, options: (
-        option-1: 2,
-        fg-color: ink,
-        bg-color: paper,
-      )),
-    )
-    v(1.1mm)
-    text(
-      font: mono,
-      size: 4.9pt,
-      weight: 500,
-      tracking: 0.06em,
-      fill: ink-faint,
-      align(center, [SCAN THE RECORD]),
-    )
-  })
-}
-
-#let week-page(w) = {
-  let spot = chapter-ink(w.chapter)
-  let ink = chapter-text-ink(w.chapter)
-  let (d1, d2) = week-dates(w.n)
-  set page(
-    width: page-width,
-    height: page-height,
-    margin: (
-      top: margin-top,
-      bottom: margin-bottom,
-      left: margin-left,
-      right: margin-right,
-    ),
-    fill: paper,
-  )
-  set text(font: sans, size: size-body, fill: ink, lang: "en")
-  set par(leading: 0.62em, justify: true)
-
-  // Chapter ink: a printed band on the outer edge, bled to the trim.
-  place(left + top, dx: -margin-left, dy: -margin-top, box(
-    width: 3.5mm,
-    height: page-height,
-    fill: overprint(spot, amount: 15%),
-  ))
-  place(left + bottom, dx: -margin-left, dy: 0pt, box(
-    width: 3.5mm,
-    height: 26mm,
-    fill: spot,
-  ))
-
-  // 1. Head. The rail carries the week number, the dates and — below the rule — the
-  //    calendar: one cell per day, ruled, for writing on.
-  let rail = block({
-    text(
-      font: mono,
-      size: size-micro,
-      weight: 500,
-      tracking: 0.14em,
-      fill: ink-faint,
-      "WEEK",
-    )
-    v(1mm)
-    text(
-      font: serif,
-      size: 30pt,
-      weight: 900,
-      tracking: -0.04em,
-      fill: ink,
-      "W" + pad2(w.n),
-    )
-    v(-2.4mm)
-    text(
-      font: mono,
-      size: 5.6pt,
-      weight: 500,
-      tracking: 0.04em,
-      fill: ink-soft,
-      d1 + "-" + d2,
-    )
-    v(4mm)
-    line(length: 100%, stroke: (paint: rule, thickness: heavy))
-  })
-  let head = block({
-    text(
-      font: mono,
-      size: size-micro,
-      weight: 500,
-      tracking: 0.14em,
-      fill: ink,
-      caps(w.chapter-name),
-    )
-    v(1.8mm)
-    text(
-      font: serif,
-      size: 24pt,
-      weight: 700,
-      tracking: -0.022em,
-      fill: ink,
-      w.title,
-    )
-    v(1.6mm)
-    text(
-      font: serif,
-      size: 14pt,
-      weight: 300,
-      style: "italic",
-      fill: ink-soft,
-      w.subtitle,
-    )
-    v(3.4mm)
-    text(font: sans, size: 9.4pt, weight: 400, fill: ink-soft, w.thesis)
-  })
-  let head-row = grid(
-    columns: (rail-width, 1fr),
-    column-gutter: gutter,
-    align: top,
-    align(left + top, rail), head,
-  )
-
-  // Space kept clear at the foot for the running line and the folio.
-  let footer-room = 13mm
-
-  // The rows below the head, parameterised by a squeeze factor. A long progression
-  // (week 10 has fourteen chords, week 12 a long listening note) would otherwise spill
-  // onto a second page; down to 0.7 the squeeze is invisible, so the page stays one page.
-  let tail(k, extra: 0pt) = {
-    let g = k
-    v(4mm * g + extra)
-    // 2. Spec strip
-    spec-strip(
-      (
-        ("Key", w.key),
-        ("Mode", w.mode),
-        ("Meter", w.meter),
-        ("Tempo", w.tempo),
-        ("Form", w.form),
+  let gap = 2.6mm
+  let w = (width - (columns - 1) * gap) / columns
+  let h = calc.min(w * 0.4, 13mm)
+  grid(
+    columns: (w,) * columns,
+    column-gutter: gap,
+    row-gutter: 2.6mm,
+    ..shapes.map(c => stack(
+      spacing: 1.1mm,
+      narrow(8pt, c.symbol),
+      keyboard(c.notes, low, high, w, h, accent),
+      text(
+        font: mono,
+        size: if columns == 6 { 4.6pt } else { 5.6pt },
+        c
+          .notes
+          .map(n => n
+            .name
+            .replace("b", "♭")
+            .replace("#", "♯")
+            .trim(regex("\d")))
+          .join(" "),
       ),
-      ink: ink,
-    )
-
-    v(4.6mm * g + extra)
-    // 3. Progression
-    rail-row([Progression], {
-      progression(
-        w.chords,
-        meter: w.meter,
-        ink: ink,
-        per-row: prog-per-row(w.chords.len()),
-        size: prog-size(w.chords.len()) * calc.max(g, 0.68),
-      )
-      if w.numerals != none {
-        v(2mm * g)
-        text(font: mono, size: 6.8pt, fill: ink-soft, w.numerals)
-      }
-    })
-
-    v(4.8mm * g + extra)
-    // 4. Notes on the staff
-    rail-row([Notes], week-staffs(w, ink: ink, ss: calc.max(
-      0.62mm,
-      1.34mm * g,
-    )))
-
-    v(4.8mm * g + extra)
-    // 5. The week on the circle of fifths
-    rail-row([The circle], week-circle(
-      w,
-      ink: ink,
-      size: 25mm * calc.max(g, 0.86),
     ))
-
-    v(4.4mm * g + extra)
-    // 6. Analysis
-    rail-row([How it moves], {
-      for (i, m) in w.moves.enumerate() {
-        move(i + 1, m.at(0), m.at(1), ink: ink)
-        if i < w.moves.len() - 1 { v(2mm * g + extra * 0.5) }
-      }
-    })
-
-    v(4.2mm * g + extra)
-    // 7. Practice
-    rail-row([Practice], box(
-      width: 100%,
-      fill: overprint(spot, amount: 88%),
-      inset: (x: 3.4mm, y: 2.5mm * k),
-      {
-        set par(justify: false)
-        text(font: sans, size: size-small, fill: ink, w.drill)
-      },
-    ))
-
-    v(2.6mm * g + extra)
-    // 8. Listen, with the record's QR code: the lab86 link page for the first recording
-    //    named this week, printed so the page can be scanned straight from paper.
-    rail-row([Listen], grid(
-      columns: (1fr, auto),
-      column-gutter: 4mm,
-      align: top,
-      text(font: sans, size: size-small, fill: ink-soft, w.listen),
-      listen-qr(w),
-    ))
-  }
-
-  // The head is the title block; the diary strip under it is the one part of the page that
-  // is the owner's rather than the author's, and it takes its height from the slack the
-  // editorial page leaves behind.
-  fit-page(
-    head-row,
-    tail,
-    room-clear: footer-room,
-    gaps: 6,
-    band: h => calendar(w, ink: ink, height: h),
   )
+}
 
-  // Furniture
-  place(bottom + left, dx: 0pt, dy: 7.5mm, text(
+#let key-sign(accent, mark: none) = box(
+  width: 2.4mm,
+  height: 2.4mm,
+  fill: accent,
+  stroke: 0.4pt + ink,
+  baseline: 15%,
+  align(
+    center + horizon,
+    mark,
+  ),
+)
+
+#let left-page(week, accent) = page(margin: 0pt, {
+  grid(
+    rows: (8mm, auto, 1fr, auto, auto, 9mm),
+    // The facts
+    block(width: 100%, height: 100%, fill: ink, inset: (x: margin), align(
+      horizon,
+      {
+        set text(fill: paper)
+        label[Week #pad2(week.n)]
+        h(1fr)
+        label(dates(week))
+        h(1fr)
+        label(week.key)
+        h(1fr)
+        label[#week.bars bars]
+      },
+    )),
+    // The title
+    block(width: 100%, inset: (x: margin, y: 5mm), fill-width(
+      upper(week.title),
+      width,
+      13mm,
+    )),
+    // The voices
+    block(
+      width: 100%,
+      height: 100%,
+      fill: accent,
+      stroke: (y: heavy + ink),
+      layout(size => {
+        assert(
+          size.height > 16mm,
+          message: "week " + str(week.n) + ": the left page is full",
+        )
+        let inner = size.height - 8mm
+        place(dy: 4mm, voices(week.chords, size.width, inner))
+      }),
+    ),
+    // The score
+    block(width: 100%, inset: (x: margin - 1mm, top: 4mm, bottom: 3mm), image(
+      "/build/scores/" + pad2(week.n) + ".svg",
+      width: width + 2mm,
+      alt: "Score: " + week.chords.map(c => c.symbol).join(" "),
+    )),
+    // The shapes
+    block(width: 100%, inset: (x: margin, bottom: 2mm), keyboards(
+      week,
+      accent,
+    )),
+    block(width: 100%, height: 100%, inset: (x: margin), align(horizon, label(
+      size: 5.6pt,
+    )[
+      #(2 * week.n - 26 * week.issue + 28) #h(1fr) #key-sign(accent) Left hand
+      #h(3mm) #key-sign(accent, mark: circle(radius: 0.7mm, fill: ink)) Right hand
+    ])),
+  )
+})
+
+#let boxes(items, columns, size: 6pt, height: 7mm) = grid(
+  columns: (1fr,) * columns,
+  stroke: hair + ink,
+  ..items.map(item => block(height: height, width: 100%, inset: 1.2mm, text(
     font: mono,
-    size: size-micro,
-    weight: 500,
-    tracking: 0.1em,
-    fill: ink-faint,
-    caps("Datum · 2027"),
-  ))
-  // The listen link, in the foot: the only live link on the page, and it goes in the
-  // margin so a long week cannot collide with it.
-  place(bottom + left, dx: 52mm, dy: 7.5mm, link(listen-url, text(
-    font: mono,
-    size: size-micro,
-    weight: 500,
-    tracking: 0.08em,
-    fill: ink-soft,
-    caps("Hear these · " + listen-host),
+    weight: 700,
+    size: size,
+    item,
+  ))),
+)
+
+#let section(name) = block(
+  above: 0pt,
+  below: 2mm,
+  width: 100%,
+  stroke: (top: heavy + ink),
+  inset: (top: 1.4mm, bottom: 1mm),
+  label(name),
+)
+
+#let numbered(items, accent, size: 10.4pt) = grid(
+  columns: (7.5mm, 1fr),
+  row-gutter: 3mm,
+  ..items
+    .enumerate()
+    .map(((i, item)) => (
+      box(fill: accent, width: 5mm, height: 5mm, align(center + horizon, wide(
+        7.6pt,
+        str(i + 1),
+      ))),
+      text(size: size, item),
+    ))
+    .flatten()
+)
+
+#let right-page(week, accent) = page(margin: 0pt, {
+  let (from, to) = week.tempo
+  let steps = range(0, 8).map(i => str(int(
+    calc.round((from + (to - from) * i / 7) / 2) * 2,
   )))
-  place(bottom + right, dx: 0pt, dy: 7.5mm, text(
-    font: serif,
-    size: size-small,
-    weight: 500,
-    fill: ink-soft,
-    context here().page(),
-  ))
-  // A small ink square in the bottom margin, beside the folio: the chapter colour, carried
-  // to the foot. It sits in the margin, not on the text block, so long weeks cannot run
-  // into it.
-  place(bottom + right, dx: -14mm, dy: 7.2mm, box(
-    width: 2.6mm,
-    height: 2.6mm,
-    fill: spot,
-  ))
+  let text-part = {
+    section[How it moves]
+    numbered(week.moves, accent)
+    v(1fr)
+    section[Practise · #week.feel]
+    numbered(week.practice, accent)
+    v(1fr)
+    grid(
+      columns: (1fr, 1fr, 25mm),
+      column-gutter: 4mm,
+      {
+        section[Play it in]
+        for tune in week.tunes {
+          block(below: 2.2mm, text(size: 9.4pt, weight: 600, tune))
+        }
+      },
+      {
+        section[Listen]
+        for track in week.listen {
+          block(below: 2.2mm, text(size: 9.4pt)[#text(
+              weight: 600,
+              track.title,
+            ) \ #track.artist])
+        }
+      },
+      link(week.link, qrcode(week.link, width: 25mm)),
+    )
+    v(1fr)
+  }
+  grid(
+    rows: (58mm, 1fr, auto, 9mm),
+    // The idea
+    block(width: 100%, height: 100%, fill: ink, clip: true, {
+      place(right + bottom, dx: 3mm, dy: 10mm, wide(
+        150pt,
+        pad2(week.n),
+        fill: accent,
+        tracking: -8pt,
+      ))
+      place(left + top, dx: margin, dy: 7mm, block(
+        width: 84mm,
+        {
+          set par(leading: 0.5em)
+          text(fill: paper, weight: 600, size: 12.4pt, week.idea)
+        },
+      ))
+    }),
+    block(width: 100%, height: 100%, inset: (x: margin, top: 6mm), layout(
+      size => {
+        // Without the free space, the text must fit. It cannot flow to a new page.
+        let least = measure(block(width: size.width, text-part)).height
+        assert(
+          least + 4mm < size.height,
+          message: "week " + str(week.n) + ": the right page is full",
+        )
+        text-part
+      },
+    )),
+    // The log
+    block(width: 100%, inset: (x: margin), {
+      set block(spacing: 0pt)
+      grid(
+        columns: (13mm, 1fr),
+        row-gutter: 1.6mm,
+        align: horizon,
+        label[Days],
+        boxes(
+          week.days.map(d => read-date(d).display(
+            "[weekday repr:short] [day padding:none]",
+          )),
+          7,
+        ),
+
+        label[Keys], boxes(circle-of-fifths, 12),
+        label[Tempo], boxes(steps, 8),
+      )
+    }),
+    block(width: 100%, height: 100%, inset: (x: margin), align(
+      right + horizon,
+      label(size: 5.6pt)[#(2 * week.n - 26 * week.issue + 29)],
+    )),
+  )
+})
+
+#let spread(week, accent) = {
+  left-page(week, accent)
+  right-page(week, accent)
 }

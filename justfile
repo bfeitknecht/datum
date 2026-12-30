@@ -13,26 +13,20 @@ serve port="8080": build
     trap 'kill $!' EXIT
     live-server --host 127.0.0.1 --port {{ quote(port) }} build/public
 
-# Build the book in build/datum.pdf and the web edition in build/public/
+# Build the PDF, the four booklets and the web edition in build/
 build:
     uv run --locked tools/build.py
 
-# Remake files that Git keeps: --fonts (assets/fonts), --links (book/listen-links.typ). Both use the network.
-[arg("fonts", long, value="yes")]
-[arg("links", long, value="yes")]
-generate fonts="" links="":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    if [[ -z "{{ fonts + links }}" ]]; then echo "generate: choose --fonts or --links"; fi
-    if [[ -n "{{ fonts }}" ]]; then uv run --locked --group fonts tools/fonts.py; fi
-    if [[ -n "{{ links }}" ]]; then uv run --locked tools/links.py; fi
+# Download the pinned fonts into assets/fonts. Uses the network.
+generate:
+    uv run --locked --group fonts tools/fonts.py
 
 # Format every file (treefmt.toml). --check only reports.
 [arg("check", long, value="--ci")]
 fmt check="":
     treefmt {{ check }}
 
-# Build, then check the links, the CSS classes, the page count and the text lengths
+# Build, then check the pages. The build itself checks the music and the page layout
 test: build
     uv run --locked tools/check.py
 

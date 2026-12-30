@@ -1,0 +1,1485 @@
+# The 52 weeks. tools/music.py checks every line of `chords` against the symbol, the numeral and the hands.
+#
+# chords   symbol | numeral | beats | left hand | right hand | local key (only if it is not `key`)
+# tempo    where to start, where to stop
+# tunes    where the week lives in the repertoire
+# listen   "artist: title", the polyphony playlist of the week
+
+# ---------------------------------------------------------------- Q1: left hand, rootless
+
+[[week]]
+title = "Two Shapes"
+key = "C"
+tempo = [60, 120]
+feel = "Swing"
+idea = "Drop the root. The bass player has it. Your left hand keeps the third, the seventh and two colours, and it almost stands still."
+chords = """
+Dm9   | ii9  | 4 | F3 A3 C4 E4
+G13   | V13  | 4 | F3 A3 B3 E4
+Cmaj9 | Imaj9 | 8 | E3 G3 B3 D4
+"""
+moves = [
+  "Dm9 to G13 is one finger: C falls to B. That is the seventh of ii becoming the third of V.",
+  "All four notes then step down into Cmaj9 or stay close. Nothing jumps.",
+]
+practice = [
+  "Left hand alone, whole notes, eyes closed.",
+  "Play the root with the right hand first, then the shape. Hear what is missing.",
+  "Improvise over it. The left hand plays on beat 1, then on the and of 2.",
+]
+tunes = ["Tune Up, bars 5 to 8", "Perdido, the bridge approach"]
+listen = ["Bill Evans Trio: Autumn Leaves", "Wynton Kelly: Autumn Leaves"]
+
+[[week]]
+title = "The Other Way Up"
+key = "F"
+tempo = [60, 120]
+feel = "Swing"
+idea = "The same three chords, turned over. The seventh is at the bottom now. With both forms you can play a ii–V–I in every key and stay in the middle of the piano."
+chords = """
+Gm9   | ii9  | 4 | F3 A3 Bb3 D4
+C13   | V13  | 4 | E3 A3 Bb3 D4
+Fmaj9 | Imaj9 | 8 | E3 G3 A3 C4
+"""
+moves = [
+  "Again one finger from ii to V: F falls to E at the bottom of the hand.",
+  "The half step inside the shape (A and B♭) is the sound. Do not hide it.",
+]
+practice = [
+  "Week 1 in C, then this week in F, back to back. Four bars each.",
+  "Move this form down in whole steps: F, E♭, D♭.",
+  "Improvise with the right hand above C4 only, so the two hands do not meet.",
+]
+tunes = ["Gone with the Wind", "Pent-Up House"]
+listen = ["Red Garland: Billy Boy", "Sonny Rollins: Pent-Up House"]
+
+[[week]]
+title = "Down the Stairs"
+key = "G"
+tempo = [70, 160]
+feel = "Swing"
+idea = "A major chord turns minor and becomes the next ii. The key falls by a whole step each time, and the hand hardly notices."
+chords = """
+Gmaj9  | Imaj9 | 8 | F#3 A3 B3 D4
+Gm9    | ii9   | 4 | F3 A3 Bb3 D4 | F
+C13    | V13   | 4 | E3 A3 Bb3 D4 | F
+Fmaj9  | Imaj9 | 8 | E3 G3 A3 C4  | F
+Fm9    | ii9   | 4 | Eb3 G3 Ab3 C4 | Eb
+Bb13   | V13   | 4 | D3 G3 Ab3 C4 | Eb
+Ebmaj9 | Imaj9 | 8 | D3 F3 G3 Bb3 | Eb
+"""
+moves = [
+  "Gmaj9 to Gm9: the seventh and the third drop a half step. The other two notes wait.",
+  "The lowest note tells the whole story: F♯, F, E, E, E♭, D, D.",
+]
+practice = [
+  "Sing the lowest note of the hand while you play.",
+  "Two beats for each chord. Then one bar for each chord again, and it feels slow.",
+  "Improvise one phrase in G, then move the same phrase to F and E♭.",
+]
+tunes = ["How High the Moon, bars 1 to 10", "Ornithology, the same chords"]
+listen = ["Charlie Parker: Ornithology", "Ella Fitzgerald: How High the Moon"]
+
+[[week]]
+title = "Minor, No Root"
+key = "C minor"
+tempo = [60, 120]
+feel = "Swing"
+idea = "The minor cadence gets its dark side from two notes: the flat ninth and the flat thirteenth of V. Both belong to C minor already."
+chords = """
+Dm7b5   | iiø7   | 4 | F3 Ab3 C4 D4
+G7b9b13 | V7b9b13 | 4 | F3 Ab3 B3 Eb4
+Cm6/9   | i6/9   | 8 | Eb3 G3 A3 D4
+"""
+moves = [
+  "F and A♭ stay. C falls to B and D rises to E♭, a half step each. The hand opens.",
+  "The tonic has a sixth, A natural, and no seventh. It can rest. A Cm7 sounds as if it wants to go on.",
+]
+practice = [
+  "Say the job of each note: third, fifth, seventh, root.",
+  "Swap the last chord for Cm9 (E♭ G B♭ D). Decide which one ends the tune.",
+  "Improvise with C harmonic minor on V and C melodic minor on i.",
+]
+tunes = ["Softly, as in a Morning Sunrise", "What Is This Thing Called Love"]
+listen = [
+  "Sonny Clark: Softly, As in a Morning Sunrise",
+  "Sonny Rollins: Softly, As in a Morning Sunrise",
+]
+
+[[week]]
+title = "The Loop"
+key = "Bb"
+tempo = [60, 180]
+feel = "Swing, two chords in a bar"
+idea = "I VI ii V, the most used two bars in jazz. The diminished shape in the middle is a dominant that lost its root."
+chords = """
+Bb6/9 | I6/9  | 2 | D3 F3 G3 C4
+G7b9  | V7b9/ii | 2 | D3 F3 Ab3 B3
+Cm9   | ii9   | 2 | Eb3 G3 Bb3 D4
+F13   | V13   | 2 | Eb3 G3 A3 D4
+"""
+moves = [
+  "D F A♭ B is a diminished chord. Over a G in the bass it is G7♭9. One shape, four possible roots: G, B♭, D♭ and E.",
+  "The lowest voice only moves between D and E♭.",
+]
+practice = [
+  "Loop it for five minutes without a stop. The metronome clicks on 2 and 4.",
+  "Play each chord a half beat early. Keep the time in your foot.",
+  "Improvise with one rhythm only, and change the notes.",
+]
+tunes = ["Oleo", "Anthropology", "I Got Rhythm, every A section"]
+listen = ["Miles Davis: Oleo", "Charlie Parker: Anthropology"]
+
+[[week]]
+title = "Three-Note Blues"
+key = "F"
+tempo = [70, 150]
+feel = "Swing"
+idea = "Three notes are enough for a blues. The tritone at the bottom slides a half step, and the harmony changes."
+chords = """
+F13 | I13 | 4 | Eb3 A3 D4
+Bb9 | IV9 | 4 | D3 Ab3 C4
+F13 | I13 | 8 | Eb3 A3 D4
+Bb9 | IV9 | 8 | D3 Ab3 C4
+F13 | I13 | 8 | Eb3 A3 D4
+C9  | V9  | 4 | E3 Bb3 D4
+Bb9 | IV9 | 4 | D3 Ab3 C4
+F13 | I13 | 4 | Eb3 A3 D4
+C9  | V9  | 4 | E3 Bb3 D4
+"""
+moves = [
+  "From I to IV the tritone E♭–A falls to D–A♭. From I to V it rises to E–B♭.",
+  "The top note is the colour: thirteenth on I, ninth on IV and V.",
+]
+practice = [
+  "Two choruses with the left hand alone. Hold the form without counting out loud.",
+  "Play short chords, Red Garland style: on the and of 2 and the and of 4.",
+  "Improvise four choruses. Leave bars 3 and 4 empty each time.",
+]
+tunes = ["Now's the Time", "Billie's Bounce", "Any blues in F"]
+listen = ["Charlie Parker: Now's the Time", "Red Garland: C Jam Blues"]
+
+[[week]]
+title = "The Jazz Blues"
+key = "F"
+tempo = [70, 160]
+feel = "Swing"
+idea = "The same twelve bars with more doors. A ii–V leads into bar 5, a diminished chord leads out of bar 6, and a loop turns it around."
+chords = """
+F13    | I13    | 4 | Eb3 G3 A3 D4
+Bb13   | IV13   | 4 | D3 G3 Ab3 C4
+F13    | I13    | 4 | Eb3 G3 A3 D4
+Cm9    | v9     | 2 | Eb3 G3 Bb3 D4
+F13    | I13    | 2 | Eb3 G3 A3 D4
+Bb13   | IV13   | 4 | D3 G3 Ab3 C4
+Bdim7  | ♯iv°7  | 4 | D3 F3 Ab3 B3
+F13    | I13    | 4 | Eb3 G3 A3 D4
+D7b9b13 | V7b9b13/ii | 4 | F#3 Bb3 C4 Eb4
+Gm9    | ii9    | 4 | F3 A3 Bb3 D4
+C13    | V13    | 4 | E3 A3 Bb3 D4
+F13    | I13    | 2 | Eb3 G3 A3 D4
+D7b9b13 | V7b9b13/ii | 2 | F#3 Bb3 C4 Eb4
+Gm9    | ii9    | 2 | F3 A3 Bb3 D4
+C13    | V13    | 2 | E3 A3 Bb3 D4
+"""
+moves = [
+  "Bar 4 is a small ii–V into B♭: C minor to F.",
+  "Bar 8 is the event. D7 brings F♯, the one note that is far from an F blues.",
+]
+practice = [
+  "Learn bars 7 to 12 first. They are a turnaround at half speed.",
+  "Play last week's chorus, then this one. Hear the doors open.",
+  "Improvise and aim for F♯ in bar 8.",
+]
+tunes = ["Billie's Bounce", "Au Privave", "Straight, No Chaser"]
+listen = ["Charlie Parker: Au Privave", "Thelonious Monk: Straight, No Chaser"]
+
+[[week]]
+title = "The Back Door"
+key = "C"
+tempo = [60, 130]
+feel = "Swing"
+idea = "IV turns minor and slips home through ♭VII. No leading tone, no push. The tune comes in through the kitchen."
+chords = """
+Fmaj9 | IVmaj9 | 4 | E3 G3 A3 C4
+Fm9   | iv9    | 2 | Eb3 G3 Ab3 C4
+Bb13  | ♭VII13 | 2 | D3 G3 Ab3 C4
+C6/9  | I6/9   | 8 | E3 G3 A3 D4
+"""
+moves = [
+  "The lowest voice sinks E, E♭, D and then steps back up to E.",
+  "A♭ is the note that matters. It is the flat sixth of C, and it resolves up to A or down to G.",
+]
+practice = [
+  "Compare Dm9 G13 Cmaj9 with Fm9 B♭13 C6/9. Front door, back door.",
+  "Play it in F, then in B♭.",
+  "Improvise and land on A♭ on the Fm9, then on G over C.",
+]
+tunes = ["Lady Bird, bars 3 to 5", "Yardbird Suite", "Misty"]
+listen = ["Charlie Parker: Yardbird Suite", "Tadd Dameron: Lady Bird"]
+
+[[week]]
+title = "Tritone Swap"
+key = "C"
+tempo = [60, 140]
+feel = "Swing"
+idea = "G7 and D♭7 share the same third and seventh. Swap them, and the bass walks D, D♭, C."
+chords = """
+Dm9   | ii9    | 4 | F3 A3 C4 E4
+Db13  | ♭II13  | 4 | F3 Bb3 Cb4 Eb4
+Cmaj9 | Imaj9  | 8 | E3 G3 B3 D4
+"""
+moves = [
+  "F is the third of D♭7 and the seventh of G7. C♭ is B. The two chords have the same engine.",
+  "The top voice falls by half steps: E, E♭, D.",
+]
+practice = [
+  "Play G13 and D♭13 in turn over the same right-hand line. Which notes start to bite?",
+  "Add the bass with the right hand: D, D♭, C.",
+  "Swap every V you know from weeks 1 to 8.",
+]
+tunes = ["Satin Doll, the end of the A section", "One Note Samba"]
+listen = ["Duke Ellington: Satin Doll", "Antônio Carlos Jobim: One Note Samba"]
+
+[[week]]
+title = "Dameron's Turnaround"
+key = "C"
+tempo = [60, 160]
+feel = "Swing, two chords in a bar"
+idea = "Tadd Dameron takes I VI ii V and swaps almost everything by a tritone. The bass goes C, E♭, A♭, D♭ and falls home."
+chords = """
+Cmaj9  | Imaj9   | 2 | E3 G3 B3 D4
+Eb13   | ♭III13  | 2 | G3 C4 Db4 F4
+Abmaj9 | ♭VImaj9 | 2 | G3 Bb3 C4 Eb4
+Db13   | ♭II13   | 2 | F3 Bb3 Cb4 Eb4
+Cmaj9  | Imaj9   | 8 | E3 G3 B3 D4
+"""
+moves = [
+  "After the first jump, the hand steps down chord by chord until it is back where it began.",
+  "E♭13 to A♭maj9 is a normal V–I. It is only in the wrong key.",
+]
+practice = [
+  "Learn the bass line first. Sing it.",
+  "Use it as the last two bars of a tune in C that you know.",
+  "Improvise with one arpeggio for each chord, up only. Then one up, one down.",
+]
+tunes = ["Lady Bird, the last two bars", "Half Nelson"]
+listen = ["Miles Davis: Half Nelson", "Tadd Dameron: Lady Bird"]
+
+[[week]]
+title = "Four Dominants"
+key = "Bb"
+tempo = [80, 200]
+feel = "Swing"
+idea = "The bridge of rhythm changes: four dominants, two bars each, down the circle of fifths. The two rootless forms take turns."
+chords = """
+D13 | V13/vi | 8 | F#3 B3 C4 E4
+G13 | V13/ii | 8 | F3 A3 B3 E4
+C13 | V13/V  | 8 | E3 A3 Bb3 D4
+F13 | V13    | 8 | Eb3 G3 A3 D4
+"""
+moves = [
+  "Each seventh falls a half step and becomes the next third. Each third falls and becomes the next seventh.",
+  "The bottom voice is a chromatic line: F♯, F, E, E♭.",
+]
+practice = [
+  "Left hand alone, one chord for each bar, then for each beat.",
+  "Join it to week 5: loop, loop, bridge, loop. That is all of rhythm changes.",
+  "Improvise with the third of each chord on beat 1.",
+]
+tunes = ["I Got Rhythm, the bridge", "Lester Leaps In", "Oleo"]
+listen = ["Lester Young: Lester Leaps In", "Thelonious Monk: Rhythm-A-Ning"]
+
+[[week]]
+title = "Autumn Leaves"
+key = "G minor"
+tempo = [70, 170]
+feel = "Swing"
+idea = "Seven chords, one circle of fifths, two cadences: first B♭ major, then G minor. If you learn one tune this quarter, learn this one."
+chords = """
+Cm9     | iv9     | 4 | Eb3 G3 Bb3 D4
+F13     | ♭VII13  | 4 | Eb3 G3 A3 D4
+Bbmaj9  | ♭IIImaj9 | 4 | D3 F3 A3 C4
+Ebmaj9  | ♭VImaj9 | 4 | D3 F3 G3 Bb3
+Am7b5   | iiø7    | 4 | C3 Eb3 G3 A3
+D7b9b13 | V7b9b13 | 4 | C3 Eb3 F#3 Bb3
+Gm6/9   | i6/9    | 8 | Bb2 D3 E3 A3
+"""
+moves = [
+  "The hand sinks from E♭ to B♭ in eight bars and never moves more than a step at a time.",
+  "The first four chords are ii V I IV in B♭. The last three are ii V i in G minor.",
+]
+practice = [
+  "Play the form three times with the left hand alone.",
+  "Say the name of the key out loud at bar 1 and at bar 5.",
+  "Learn the melody by ear. Then play it with this left hand.",
+]
+tunes = ["Autumn Leaves, the A sections in G minor"]
+listen = [
+  "Cannonball Adderley: Autumn Leaves",
+  "Bill Evans Trio: Autumn Leaves",
+]
+
+[[week]]
+title = "Exam: Tune Up"
+key = "D"
+tempo = [80, 200]
+feel = "Swing"
+idea = "Three ii–V–I cadences: D, C, B♭. The first twelve bars hold everything from this quarter. Play it without looking at your hand."
+chords = """
+Em9    | ii9   | 4 | G3 B3 D4 F#4
+A13    | V13   | 4 | G3 B3 C#4 F#4
+Dmaj9  | Imaj9 | 8 | F#3 A3 C#4 E4
+Dm9    | ii9   | 4 | F3 A3 C4 E4  | C
+G13    | V13   | 4 | F3 A3 B3 E4  | C
+Cmaj9  | Imaj9 | 8 | E3 G3 B3 D4  | C
+Cm9    | ii9   | 4 | Eb3 G3 Bb3 D4 | Bb
+F13    | V13   | 4 | Eb3 G3 A3 D4 | Bb
+Bbmaj9 | Imaj9 | 8 | D3 F3 A3 C4  | Bb
+"""
+moves = [
+  "Dmaj9 to Dm9: the third and the seventh fall a half step, and the tonic becomes a ii. You know this from week 3.",
+  "All three cadences use the form from week 1. Only the key moves.",
+]
+practice = [
+  "Record one chorus on Monday and one on Sunday. Compare.",
+  "Play all of it with the form from week 2.",
+  "Improvise three choruses at a tempo that scares you a little.",
+]
+tunes = ["Tune Up"]
+listen = ["Miles Davis: Tune Up", "Sonny Rollins: Tune Up"]
+
+# ---------------------------------------------------------------- Q2: two hands
+
+[[week]]
+title = "Shells Below"
+key = "G"
+tempo = [60, 120]
+feel = "Swing"
+idea = "Now both hands comp. The left hand holds root and seventh. The right hand adds the third and the colours on top."
+chords = """
+Am9   | ii9   | 4 | A2 G3  | C4 E4 B4
+D13   | V13   | 4 | D3 C4  | E4 F#4 B4
+Gmaj9 | Imaj9 | 8 | G2 F#3 | B3 D4 A4
+"""
+moves = [
+  "B stays on top for two chords: ninth of A minor, then thirteenth of D7. Then it falls to A.",
+  "Root and seventh in the left hand tell the listener the chord. The right hand is free to change.",
+]
+practice = [
+  "Left hand alone until the jumps from A to D to G are safe.",
+  "Roll each chord slowly from the bottom, then play it together.",
+  "Play the top notes as a melody, louder than the rest.",
+]
+tunes = ["Autumn Leaves in E minor, bars 1 to 4", "Any ballad, solo piano"]
+listen = ["Bill Evans: Peace Piece", "Hank Jones: Willow Weep for Me"]
+
+[[week]]
+title = "So What"
+key = "D minor"
+tempo = [80, 136]
+feel = "Swing, two-beat"
+idea = "Three fourths and a major third. Bill Evans played this shape on “So What”, and it became the sound of modal jazz."
+chords = """
+Em11  | ii11   | 2 | E3 A3   | D4 G4 B4
+Dm11  | i11    | 6 | D3 G3   | C4 F4 A4
+Fm11  | ♭iii11 | 2 | F3 Bb3  | Eb4 Ab4 C5
+Ebm11 | ♭ii11  | 6 | Eb3 Ab3 | Db4 Gb4 Bb4
+"""
+moves = [
+  "One shape, moved in parallel. There is no voice leading here, and that is the point.",
+  "The second pair is the first pair, a half step higher. That is the bridge of the tune.",
+]
+practice = [
+  "Play the answer figure: long chord, short chord. Leave the rest of the bar empty.",
+  "Move the shape through every white key.",
+  "Improvise in D dorian for 16 bars, E♭ dorian for 8, D dorian for 8.",
+]
+tunes = ["So What", "Impressions"]
+listen = ["Miles Davis: So What", "John Coltrane: Impressions"]
+
+[[week]]
+title = "Open the Hand"
+key = "Eb"
+tempo = [60, 120]
+feel = "Ballad or swing"
+idea = "Take the rootless shape from week 1 and drop its second note from the top by an octave. The same four notes now fill two hands."
+chords = """
+Fm9    | ii9   | 4 | Eb3 Ab3 | C4 G4
+Bb13   | V13   | 4 | D3 Ab3  | C4 G4
+Ebmaj9 | Imaj9 | 8 | D3 G3   | Bb3 F4
+"""
+moves = [
+  "From ii to V only the bottom note moves. Three notes wait.",
+  "Wide spacing makes four notes sound like an orchestra. Close spacing makes them sound like a hand.",
+]
+practice = [
+  "Play the closed shape, then the open shape. Find the note that moved.",
+  "Take it through six keys, down in whole steps.",
+  "Put a melody note on top: replace G with any note of the chord above it.",
+]
+tunes = ["There Will Never Be Another You", "Misty, the first cadence"]
+listen = ["Chet Baker: There Will Never Be Another You", "Erroll Garner: Misty"]
+
+[[week]]
+title = "One Line Falls"
+key = "C minor"
+tempo = [50, 90]
+feel = "Ballad"
+idea = "The chord stays C minor for four bars. One inner voice falls by half steps, C, B, B♭, A, and it feels like a whole story."
+chords = """
+Cm      | i      | 4 | C3 | C4 Eb4 G4
+Cm(maj7) | i(maj7) | 4 | C3 | B3 Eb4 G4
+Cm7     | i7     | 4 | C3 | Bb3 Eb4 G4
+Cm6     | i6     | 4 | C3 | A3 Eb4 G4
+"""
+moves = [
+  "Only the thumb of the right hand moves. Bring it out.",
+  "The next step down is A♭. It gives you A♭maj7 or Fm7, and the tune goes on.",
+]
+practice = [
+  "Play the line alone, then the chords softly around it.",
+  "Move the line into the bass: left hand C, B, B♭, A under one held chord.",
+  "Improvise and touch each note of the line once in its bar.",
+]
+tunes = [
+  "My Funny Valentine",
+  "In a Sentimental Mood, in D minor",
+  "Blue Skies",
+]
+listen = [
+  "Chet Baker: My Funny Valentine",
+  "Duke Ellington & John Coltrane: In a Sentimental Mood",
+]
+
+[[week]]
+title = "Diminished Stairs"
+key = "Eb"
+tempo = [70, 140]
+feel = "Stride or swing"
+idea = "Fill the whole steps in the bass with diminished chords, and the bass climbs from I to iii by half steps."
+chords = """
+Ebmaj7 | Imaj7 | 2 | Eb3 | G3 Bb3 D4
+Edim7  | ♯i°7  | 2 | E3  | G3 Bb3 Db4
+Fm7    | ii7   | 2 | F3  | Ab3 C4 Eb4
+F#dim7 | ♯ii°7 | 2 | F#3 | A3 C4 Eb4
+Gm7    | iii7  | 8 | G3  | Bb3 D4 F4
+"""
+moves = [
+  "Edim7 is C7♭9 without its root, so it pulls to F minor. F♯dim7 is D7♭9 and pulls to G minor.",
+  "From Fm7 to F♯dim7 the C and the E♭ stay. The bass and the A♭ rise a half step.",
+]
+practice = [
+  "Left hand as octaves, or as stride: bass on 1 and 3, chord on 2 and 4.",
+  "Climb up, then come back down from iii: G minor, G♭dim7, F minor.",
+  "Improvise with the diminished arpeggio. It is the only hard bar.",
+]
+tunes = ["Ain't Misbehavin'", "It Could Happen to You"]
+listen = [
+  "Fats Waller: Ain't Misbehavin'",
+  "Miles Davis: It Could Happen to You",
+]
+
+[[week]]
+title = "Blue Bossa"
+key = "C minor"
+tempo = [80, 150]
+feel = "Bossa nova, straight eighths"
+idea = "A whole tune in sixteen bars. C minor, a trip to D♭ major, and back. The left hand is the bass. The right hand is the guitar."
+chords = """
+Cm9     | i9      | 8 | C3  | G3 Bb3 D4 Eb4
+Fm9     | iv9     | 8 | F2  | G3 Ab3 C4 Eb4
+Dm7b5   | iiø7    | 4 | D3  | Ab3 C4 F4
+G7b9b13 | V7b9b13 | 4 | G2  | Ab3 B3 Eb4 F4
+Cm9     | i9      | 8 | C3  | G3 Bb3 D4 Eb4
+Ebm9    | ii9     | 4 | Eb3 | Gb3 Bb3 Db4 F4 | Db
+Ab13    | V13     | 4 | Ab2 | Gb3 Bb3 C4 F4 | Db
+Dbmaj9  | Imaj9   | 8 | Db3 | F3 Ab3 C4 Eb4 | Db
+Dm7b5   | iiø7    | 4 | D3  | Ab3 C4 F4
+G7b9b13 | V7b9b13 | 4 | G2  | Ab3 B3 Eb4 F4
+Cm9     | i9      | 8 | C3  | G3 Bb3 D4 Eb4
+"""
+moves = [
+  "The bridge is a plain ii–V–I in D♭. D♭ major is one half step above home.",
+  "D♭maj9 to Dm7♭5: the bass steps up a half step, and you are back in C minor.",
+]
+practice = [
+  "Left hand: root and fifth, dotted quarter and eighth. Add nothing until it runs alone.",
+  "Right hand: the bossa rhythm on one chord for five minutes.",
+  "Play the melody with the right hand and week 4 shapes with the left.",
+]
+tunes = ["Blue Bossa"]
+listen = ["Joe Henderson: Blue Bossa", "Dexter Gordon: Blue Bossa"]
+
+[[week]]
+title = "Suspended"
+key = "D"
+tempo = [90, 126]
+feel = "Straight eighths"
+idea = "Four chords, no cadence. Three of them are dominants that never ask for a resolution. Herbie Hancock wrote the tune to sound like the sea."
+chords = """
+D9sus  | I9sus    | 16 | D3 A3   | C4 E4 G4
+F9sus  | ♭III9sus | 16 | F3 C4   | Eb4 G4 Bb4
+Eb9sus | ♭II9sus  | 16 | Eb3 Bb3 | Db4 F4 Ab4
+C#m11  | vii11    | 16 | C#3 G#3 | B3 E4 F#4
+"""
+moves = [
+  "A sus chord is a minor chord over another bass: A minor over D, C minor over F, B♭ minor over E♭.",
+  "The fourth replaces the third. Without a third there is no pull.",
+]
+practice = [
+  "Hold each chord for four bars. Repeat only its rhythm.",
+  "Think minor with the right hand: A minor pentatonic over D9sus.",
+  "Improvise long lines with long rests. Breathe with the phrase.",
+]
+tunes = ["Maiden Voyage"]
+listen = ["Herbie Hancock: Maiden Voyage", "Bobby Hutcherson: Maiden Voyage"]
+
+[[week]]
+title = "Misty Weather"
+key = "Eb"
+tempo = [48, 72]
+feel = "Ballad"
+idea = "I goes to IV through its own ii–V. Then IV turns minor and leaves by the back door. Half of all ballads begin this way."
+chords = """
+Ebmaj9 | Imaj9  | 4 | Eb3     | G3 Bb3 D4 F4
+Bbm9   | v9     | 2 | Bb2 F3  | Ab3 C4 Db4
+Eb13   | I13    | 2 | Eb3     | G3 C4 Db4 F4
+Abmaj9 | IVmaj9 | 4 | Ab2 Eb3 | G3 Bb3 C4
+Abm9   | iv9    | 2 | Ab2 Eb3 | Gb3 Bb3 Cb4
+Db13   | ♭VII13 | 2 | Db3     | F3 Bb3 Cb4 Eb4
+Ebmaj9 | Imaj9  | 4 | Eb3     | G3 Bb3 D4 F4
+"""
+moves = [
+  "A♭maj9 to A♭m9: G falls to G♭ and C falls to C♭. B♭ stays between them.",
+  "D♭13 is the back door from week 8.",
+]
+practice = [
+  "Very slow. Use the pedal, and change it with every chord.",
+  "Roll the left hand. Let the right hand arrive a little late.",
+  "Learn the melody of Misty by ear and put it on top.",
+]
+tunes = ["Misty, bars 1 to 5", "Back Home Again in Indiana, the move to IV"]
+listen = ["Erroll Garner: Misty", "Sarah Vaughan: Misty"]
+
+[[week]]
+title = "Side Slip"
+key = "C"
+tempo = [60, 140]
+feel = "Swing, two chords in a bar"
+idea = "Play a ii–V in the wrong key, a half step above, and slide into the right one. The ear forgives everything that resolves."
+chords = """
+Em9   | iii9   | 2 | D3 G3   | B3 F#4
+A13   | V13/ii | 2 | C#3 G3  | B3 F#4
+Ebm9  | ♭iii9  | 2 | Db3 Gb3 | Bb3 F4
+Ab13  | ♭VI13  | 2 | C3 Gb3  | Bb3 F4
+Dm9   | ii9    | 2 | C3 F3   | A3 E4
+G13   | V13    | 2 | B2 F3   | A3 E4
+Cmaj9 | Imaj9  | 4 | B2 E3   | G3 D4
+"""
+moves = [
+  "The lowest voice falls by half steps, D, D♭, C, B. On the way it repeats a note under a new name.",
+  "E minor to E♭ minor to D minor: the same hand, twice a half step down.",
+]
+practice = [
+  "Play only the top and bottom voices. They must be smooth.",
+  "Improvise with one motif: play it on Em9, move it to E♭m9, move it to Dm9.",
+  "Use the E♭m9 A♭13 pair before any Dm9 in a tune that you know.",
+]
+tunes = ["Satin Doll, bars 5 to 7", "Moment's Notice"]
+listen = ["Duke Ellington: Satin Doll", "John Coltrane: Moment's Notice"]
+
+[[week]]
+title = "Locked Hands"
+key = "C"
+tempo = [50, 110]
+feel = "Swing"
+idea = "Harmonise a scale with two chords only: C6 on the chord tones, the diminished chord between them. The left hand doubles the melody. It is a sax section for ten fingers."
+chords = """
+C6   | I6   | 1 | A3 | C4 E4 G4 A4
+G7b9 | V7b9 | 1 | B3 | D4 F4 Ab4 B4
+C6   | I6   | 1 | C4 | E4 G4 A4 C5
+G7b9 | V7b9 | 1 | D4 | F4 Ab4 B4 D5
+C6   | I6   | 4 | E4 | G4 A4 C5 E5
+"""
+moves = [
+  "D F A♭ B is G7♭9 without its root. So the hand plays I, V, I, V, I on every step.",
+  "With A♭ added, the major scale has eight notes. Chord tones now always fall on the beat.",
+]
+practice = [
+  "Go up and down one octave. Slow, and very even.",
+  "Do it on Am6 and E7♭9 in minor.",
+  "Play the melody of a tune you know like this, four bars only.",
+]
+tunes = [
+  "Lullaby of Birdland, the melody",
+  "Any slow melody that moves by step",
+]
+listen = [
+  "George Shearing: Lullaby of Birdland",
+  "Barry Harris: Like Someone in Love",
+]
+
+[[week]]
+title = "Minor Blues"
+key = "C minor"
+tempo = [80, 200]
+feel = "Swing"
+idea = "The shape from week 15 plays the blues. Only bars 9 and 10 have real harmony: ♭VI, then an altered V."
+chords = """
+Cm11  | i11    | 16 | C3 F3  | Bb3 Eb4 G4
+Fm11  | iv11   | 8  | F3 Bb3 | Eb4 Ab4 C5
+Cm11  | i11    | 8  | C3 F3  | Bb3 Eb4 G4
+Ab13  | ♭VI13  | 4  | Ab2 Gb3 | C4 F4 Bb4
+G7alt | V7alt  | 4  | G2 F3  | B3 Eb4 Bb4
+Cm11  | i11    | 8  | C3 F3  | Bb3 Eb4 G4
+"""
+moves = [
+  "A♭13 to G7alt: the bass, the seventh and the third all fall a half step. B♭ stays on top.",
+  "That B♭ is the ninth of A♭ and the sharp ninth of G.",
+]
+practice = [
+  "Move the C minor shape up and down a step to fill the first four bars.",
+  "Play only bars 9 to 12, ten times.",
+  "Improvise with C minor blues for two choruses, then C dorian for two.",
+]
+tunes = ["Mr. P.C.", "Equinox, in C♯ minor", "Footprints, in three"]
+listen = ["John Coltrane: Mr. P.C.", "John Coltrane: Equinox"]
+
+[[week]]
+title = "All the Things"
+key = "Ab"
+tempo = [70, 180]
+feel = "Swing"
+idea = "Five steps down the circle of fifths in A♭, and then a door into C major. Jerome Kern wrote the smoothest eight bars in the book."
+chords = """
+Fm9    | vi9    | 4 | Eb3 Ab3 | C4 G4
+Bbm9   | ii9    | 4 | Db3 Ab3 | C4 F4
+Eb13   | V13    | 4 | Db3 G3  | C4 F4
+Abmaj9 | Imaj9  | 4 | C3 G3   | Bb3 Eb4
+Dbmaj9 | IVmaj9 | 4 | C3 F3   | Ab3 Eb4
+G13    | V13    | 4 | B2 F3   | A3 E4 | C
+Cmaj9  | Imaj9  | 8 | B2 E3   | G3 D4 | C
+"""
+moves = [
+  "The bottom voice falls from E♭ to B in seven chords. It never leaps.",
+  "D♭maj9 to G13 is the surprise: the roots are a tritone apart, and still every voice moves by a half step or less.",
+]
+practice = [
+  "Play the roots with a bass sound, or sing them.",
+  "The next eight bars are the same thing a fourth lower, in E♭ and G. Work them out without paper.",
+  "Improvise and hold one note over each bar line.",
+]
+tunes = ["All the Things You Are, bars 1 to 8"]
+listen = [
+  "Charlie Parker: Bird of Paradise",
+  "Brad Mehldau: All the Things You Are",
+]
+
+[[week]]
+title = "Exam: Rhythm Changes"
+key = "Bb"
+tempo = [90, 220]
+feel = "Swing, two chords in a bar"
+idea = "One full A section with two hands: two loops, a trip to IV, and a diminished chord to come home."
+chords = """
+Bb6/9   | I6/9       | 2 | D3 G3  | C4 F4
+G7b9b13 | V7b9b13/ii | 2 | F3 B3  | Eb4 Ab4
+Cm9     | ii9        | 2 | Eb3 Bb3 | D4 G4
+F13     | V13        | 2 | Eb3 A3 | D4 G4
+Dm7     | iii7       | 2 | F3 C4  | D4 A4
+G7b9b13 | V7b9b13/ii | 2 | F3 B3  | Eb4 Ab4
+Cm9     | ii9        | 2 | Eb3 Bb3 | D4 G4
+F13     | V13        | 2 | Eb3 A3 | D4 G4
+Fm9     | v9         | 2 | Eb3 Ab3 | C4 G4
+Bb13    | I13        | 2 | D3 Ab3 | C4 G4
+Eb6/9   | IV6/9      | 2 | G3 C4  | F4 Bb4
+Edim7   | ♯iv°7      | 2 | G3 Db4 | E4 Bb4
+Dm7     | iii7       | 2 | F3 C4  | D4 A4
+G7b9b13 | V7b9b13/ii | 2 | F3 B3  | Eb4 Ab4
+Cm9     | ii9        | 2 | Eb3 Bb3 | D4 G4
+F13     | V13        | 2 | Eb3 A3 | D4 G4
+"""
+moves = [
+  "The top voice in bars 3 and 4 falls A, A♭, G. Use it as a melody.",
+  "The ii–V into IV in bar 5 is from Misty Weather, week 21. Here it has two beats for each chord.",
+]
+practice = [
+  "Add the bridge from week 11 and play AABA.",
+  "Leave out every second chord. The form stays clear.",
+  "Record one chorus on Monday and one on Sunday. Compare.",
+]
+tunes = ["Oleo", "Rhythm-a-Ning", "Cotton Tail"]
+listen = ["Sonny Rollins: Oleo", "Duke Ellington: Cotton Tail"]
+
+# ---------------------------------------------------------------- Q3: colour
+
+[[week]]
+title = "Altered"
+key = "F"
+tempo = [50, 110]
+feel = "Swing or ballad"
+idea = "Raise the ninth, lower the thirteenth, and V becomes a chord that hurts a little. Every wrong note has a half step to go home."
+chords = """
+Gm9   | ii9    | 4 | F3 Bb3 | D4 A4
+C7alt | V7alt  | 4 | E3 Bb3 | Eb4 Ab4
+Fmaj9 | Imaj9  | 8 | E3 A3  | C4 G4
+"""
+moves = [
+  "The top voice falls by half steps: A, A♭, G.",
+  "E♭ is the sharp ninth. On paper it is D♯. Under the fingers it is a blue note.",
+]
+practice = [
+  "Change between C13 and C7alt. Listen to the two top notes.",
+  "Play D♭ melodic minor over C7alt. It has all four altered notes.",
+  "Improvise in F major, and go altered only on V.",
+]
+tunes = ["I Love You, in F", "Any V that lasts a full bar"]
+listen = ["Bill Evans: My Foolish Heart", "Herbie Hancock: Dolphin Dance"]
+
+[[week]]
+title = "A Train"
+key = "C"
+tempo = [80, 170]
+feel = "Swing"
+idea = "Put an E major triad on top of a D7 shell. You get the ninth, the sharp eleventh and the thirteenth with one easy grip."
+chords = """
+C6/9   | I6/9     | 8 | E3 A3  | D4 G4
+D13#11 | II13♯11  | 8 | C3 F#3 | E4 G#4 B4
+Dm9    | ii9      | 4 | C3 F3  | A3 E4
+G13    | V13      | 4 | B2 F3  | A3 E4
+C6/9   | I6/9     | 8 | E3 A3  | D4 G4
+"""
+moves = [
+  "The recipe: major triad a whole step above the root, over third and seventh. It works on every dominant that does not resolve down a fifth.",
+  "D13♯11 to Dm9: F♯ falls to F. The bright chord loses its light.",
+]
+practice = [
+  "Play the triad in all three inversions over the same left hand.",
+  "Try the recipe on ♭VII and ♭II dominants from weeks 8 and 9.",
+  "Improvise with A melodic minor over bars 3 and 4. It fits D13♯11 note for note.",
+]
+tunes = ["Take the \"A\" Train", "The Girl from Ipanema, bars 3 and 4"]
+listen = [
+  "Duke Ellington: Take the \"A\" Train",
+  "Joe Henderson: Take the \"A\" Train",
+]
+
+[[week]]
+title = "Flat Six on Top"
+key = "C minor"
+tempo = [50, 110]
+feel = "Swing"
+idea = "An E♭ major triad over a G7 shell. The simplest triad you know, and the darkest dominant you can play."
+chords = """
+Dm7b5 | iiø7   | 4 | C3 F3  | Ab3 D4
+G7alt | V7alt  | 4 | F3 B3  | Eb4 G4 Bb4
+Cm6/9 | i6/9   | 8 | Eb3 A3 | D4 G4
+"""
+moves = [
+  "The recipe: major triad on the flat sixth of the dominant. You get the flat thirteenth, the root and the sharp ninth.",
+  "E♭ major belongs to C minor. So the altered notes are only the notes of home, too early.",
+]
+practice = [
+  "Name the flat sixth of every dominant: C7 has A♭, F7 has D♭, B♭7 has G♭.",
+  "Move the triad through its inversions. The left hand waits.",
+  "Improvise over V with the E♭ triad and nothing else.",
+]
+tunes = ["Softly, as in a Morning Sunrise", "Beautiful Love, in D minor"]
+listen = [
+  "Bill Evans: Beautiful Love",
+  "McCoy Tyner: Softly, As in a Morning Sunrise",
+]
+
+[[week]]
+title = "Bright and Flat"
+key = "C"
+tempo = [50, 110]
+feel = "Swing or ballad"
+idea = "A dominant with a natural thirteenth and a flat ninth at the same time. It is the sound of the half-whole diminished scale."
+chords = """
+Dm9    | ii9   | 4 | F3 C4 | E4 A4
+G13b9  | V13b9 | 4 | F3 B3 | E4 Ab4
+Cmaj9  | Imaj9 | 8 | E3 B3 | D4 G4
+"""
+moves = [
+  "E waits on top of the shell. A falls to A♭ and then to G.",
+  "Take E, A♭ and B: that is an E major triad. The recipe is a major triad on the sixth of the dominant.",
+]
+practice = [
+  "Play the scale over G7: half step, whole step, eight notes.",
+  "Move the V up in minor thirds before you resolve: G, B♭, D♭, E. The scale stays the same.",
+  "Improvise with one four-note pattern, up in minor thirds.",
+]
+tunes = ["Just Friends", "Any major ii–V–I in a ballad"]
+listen = ["Oscar Peterson: Just Friends", "Bill Evans: Some Other Time"]
+
+[[week]]
+title = "Ten Bars Blue"
+key = "D minor"
+tempo = [46, 66]
+feel = "Ballad"
+idea = "Blue in Green is a circle of ten bars. You cannot hear where it starts. Lydian and altered chords take turns, and nobody is in a hurry."
+chords = """
+Bbmaj9#11 | ♭VImaj9♯11 | 4 | D3 A3  | C4 E4
+A7alt     | V7alt      | 4 | C#3 G3 | C4 F4
+Dm9       | i9         | 4 | C3 F3  | A3 E4
+Cm9       | ii9        | 2 | Bb2 Eb3 | G3 D4 | Bb
+F13       | V13        | 2 | A2 Eb3 | G3 D4  | Bb
+Bbmaj9    | ♭VImaj9    | 4 | A2 D3  | F3 C4
+A7alt     | V7alt      | 4 | G2 C#3 | F3 C4
+Dm6/9     | i6/9       | 4 | B2 F3  | A3 E4
+E7alt     | V7alt/v    | 4 | D3 G#3 | C4 G4
+Am9       | v9         | 4 | C3 G3  | B3 E4
+Dm9       | i9         | 4 | C3 F3  | A3 E4
+"""
+moves = [
+  "In the first chord E is the sharp eleventh of B♭. It is also the ninth of D minor, two bars later.",
+  "A7alt comes twice with the same four notes, in two spacings.",
+]
+practice = [
+  "Play it as slowly as you can and still hear a line on top.",
+  "Double the speed of the chords, not of the beat. The recording does this too.",
+  "Improvise with three notes for each bar.",
+]
+tunes = ["Blue in Green"]
+listen = ["Miles Davis: Blue in Green", "Bill Evans Trio: Blue in Green"]
+
+[[week]]
+title = "Stacks of Fourths"
+key = "D minor"
+tempo = [80, 180]
+feel = "Swing, hard"
+idea = "Keep the chord. Move the stack. The shape from week 15 walks up the dorian scale, and D minor becomes a landscape."
+chords = """
+Dm13 | i13 | 2 | D3 G3 C4 | F4 A4
+Dm13 | i13 | 2 | E3 A3 D4 | G4 B4
+Dm13 | i13 | 2 | F3 B3 E4 | A4 C5
+Dm13 | i13 | 2 | G3 C4 F4 | B4 D5
+"""
+moves = [
+  "Every note is a white key. The stacks on F and on G hold the tritone F–B. Those two bite.",
+  "Nothing resolves. Energy comes from register and rhythm.",
+]
+practice = [
+  "Low D and A in the left hand, let them ring, then the stacks. That is the McCoy Tyner sound.",
+  "Move one stack a half step outside, then come back.",
+  "Improvise with D minor pentatonic, then A minor pentatonic, then E minor pentatonic.",
+]
+tunes = ["Impressions", "Passion Dance, on F"]
+listen = ["McCoy Tyner: Passion Dance", "John Coltrane: Impressions"]
+
+[[week]]
+title = "Tunisia"
+key = "D minor"
+tempo = [80, 180]
+feel = "Afro-Cuban, straight eighths"
+idea = "♭II7 and i, back and forth. The tritone swap from week 9 is no longer a trick. It is the whole tune."
+chords = """
+Eb9     | ♭II9    | 4 | Db3 G3 | Bb3 F4
+Dm6/9   | i6/9    | 4 | B2 F3  | A3 E4
+Eb9     | ♭II9    | 4 | Db3 G3 | Bb3 F4
+Dm6/9   | i6/9    | 4 | B2 F3  | A3 E4
+Em7b5   | iiø7    | 2 | D3 G3  | Bb3 E4
+A7b9b13 | V7b9b13 | 2 | C#3 G3 | Bb3 F4
+Dm6/9   | i6/9    | 4 | B2 F3  | A3 E4
+"""
+moves = [
+  "All four voices fall together from E♭9 to Dm6/9, by a half step or a whole step.",
+  "Bar 5 is the first real cadence. It feels strong because the tune waited for it.",
+]
+practice = [
+  "Learn the bass figure with the left hand alone. It is the hook.",
+  "Then put the chords in the right hand, two octaves apart from the bass.",
+  "Improvise with E♭ lydian dominant and D melodic minor. They share four notes: F, G, A and D♭.",
+]
+tunes = ["A Night in Tunisia, the A section"]
+listen = [
+  "Dizzy Gillespie: A Night in Tunisia",
+  "Art Blakey: A Night in Tunisia",
+]
+
+[[week]]
+title = "Stella"
+key = "Bb"
+tempo = [60, 160]
+feel = "Swing or ballad"
+idea = "Eight bars, three ii–V pairs, and only the last one goes where it says. The tonic, B♭, waits until bar 9."
+chords = """
+Em7b5   | ♯ivø7  | 4 | D3 G3  | Bb3 E4
+A7b9b13 | V7b9b13/iii | 4 | C#3 G3 | Bb3 F4
+Cm9     | ii9    | 4 | Eb3 Bb3 | D4 G4
+F13     | V13    | 4 | Eb3 A3 | D4 G4
+Fm9     | v9     | 4 | Eb3 Ab3 | C4 G4
+Bb13    | I13    | 4 | D3 Ab3 | C4 G4
+Ebmaj9  | IVmaj9 | 4 | D3 G3  | Bb3 F4
+Ab13    | ♭VII13 | 4 | C3 Gb3 | Bb3 F4
+"""
+moves = [
+  "A7 wants D minor and gets C minor. F7 wants B♭ and gets F minor. The tune changes the subject twice.",
+  "G stays on top for four bars while everything below it changes.",
+]
+practice = [
+  "Play the pairs: bars 1 and 2, 3 and 4, 5 and 6. Then join them.",
+  "Name the key you expect at each V. Then play what comes.",
+  "Improvise with half notes only. Make every note a third or a seventh.",
+]
+tunes = ["Stella by Starlight, bars 1 to 8"]
+listen = [
+  "Miles Davis: Stella by Starlight",
+  "Keith Jarrett: Stella by Starlight",
+]
+
+[[week]]
+title = "Around Midnight"
+key = "Eb minor"
+tempo = [44, 66]
+feel = "Ballad"
+idea = "The tune has its own weather. Slow minor cadences, then two ii–V pairs that slide down in one bar."
+chords = """
+Ebm9    | i9      | 2 | Db3 Gb3 | Bb3 F4
+Cm7b5   | viø7    | 2 | C3 Gb3  | Bb3 Eb4
+Fm7b5   | iiø7    | 2 | Eb3 Ab3 | Cb4 F4
+Bb7b9b13 | V7b9b13 | 2 | D3 Ab3 | Cb4 Gb4
+Ebm9    | i9      | 2 | Db3 Gb3 | Bb3 F4
+Ab13    | IV13    | 2 | C3 Gb3  | Bb3 F4
+Bm9     | ♭vi9    | 1 | A2 D3   | F#3 C#4
+E13     | ♭II13   | 1 | G#2 D3  | F#3 C#4
+Bbm9    | v9      | 1 | Ab2 Db3 | F3 C4
+Eb13    | I13     | 1 | G2 Db3  | F3 C4
+"""
+moves = [
+  "Bar 4 is the side slip from week 22: one pair, then the same pair a half step lower.",
+  "E♭13 at the end leads to A♭ minor, the next bar of the tune.",
+]
+practice = [
+  "Bar 4 alone, very slowly, until it falls without effort.",
+  "Rubato first, then with a slow pulse.",
+  "Learn the melody from Monk, not from a book.",
+]
+tunes = ["'Round Midnight, bars 1 to 4"]
+listen = ["Thelonious Monk: 'Round Midnight", "Miles Davis: 'Round Midnight"]
+
+[[week]]
+title = "Pedal Point"
+key = "C"
+tempo = [80, 180]
+feel = "Latin, then swing"
+idea = "The bass refuses to move. Four different triads pass over one C, and each one changes the light."
+chords = """
+Cmaj7 | Imaj7 | 8 | C3 G3 | B3 E4 G4
+Cm7   | i7    | 8 | C3 G3 | Bb3 Eb4 G4
+D/C   | II    | 4 | C3    | A3 D4 F#4
+Db/C  | ♭II   | 4 | C3    | Ab3 Db4 F4
+Cmaj7 | Imaj7 | 8 | C3    | G3 B3 E4
+"""
+moves = [
+  "D, D♭, C: the triads fall by half steps while the bass holds. The tension is between the hands.",
+  "D over C sounds lydian. D♭ over C sounds phrygian.",
+]
+practice = [
+  "Left hand: a repeated C with a Latin rhythm. Do not let it react.",
+  "Put other triads over C: E, G♭, A♭, B♭. Write down the ones you like.",
+  "Improvise with the triads only.",
+]
+tunes = ["On Green Dolphin Street, bars 1 to 8"]
+listen = [
+  "Miles Davis: On Green Dolphin Street",
+  "Bill Evans: On Green Dolphin Street",
+]
+
+[[week]]
+title = "Miss Jones Moves"
+key = "F"
+tempo = [60, 160]
+feel = "Swing"
+idea = "In 1937 Richard Rodgers wrote a bridge that visits B♭, G♭ and D, keys a major third apart. Twenty-two years later Coltrane built a house there."
+chords = """
+Bbmaj9 | IVmaj9 | 4 | D3 A3  | C4 F4
+Abm9   | ii9    | 2 | Cb3 Gb3 | Bb3 Eb4 | Gb
+Db13   | V13    | 2 | Cb3 F3 | Bb3 Eb4 | Gb
+Gbmaj9 | Imaj9  | 4 | Bb2 F3 | Ab3 Db4 | Gb
+Em9    | ii9    | 2 | D3 G3  | B3 F#4  | D
+A13    | V13    | 2 | C#3 G3 | B3 F#4  | D
+Dmaj9  | Imaj9  | 4 | C#3 F#3 | A3 E4  | D
+Abm9   | ii9    | 2 | Cb3 Gb3 | Bb3 Eb4 | Gb
+Db13   | V13    | 2 | Cb3 F3 | Bb3 Eb4 | Gb
+Gbmaj9 | Imaj9  | 4 | Bb2 F3 | Ab3 Db4 | Gb
+Gm9    | ii9    | 2 | Bb2 F3 | A3 D4
+C13    | V13    | 2 | Bb2 E3 | A3 D4
+"""
+moves = [
+  "Three tonics, B♭, G♭ and D. Together they are an augmented triad.",
+  "G♭maj9 to Gm9 at the end: the lowest two notes stay, and the top two rise a half step. You are home in F.",
+]
+practice = [
+  "Play the three tonics alone, one bar each, round and round.",
+  "Then add the ii–V pairs.",
+  "Improvise with the notes 1 2 3 5 of each tonic.",
+]
+tunes = ["Have You Met Miss Jones?, the bridge"]
+listen = [
+  "Ella Fitzgerald: Have You Met Miss Jones?",
+  "Ahmad Jamal: Have You Met Miss Jones",
+]
+
+[[week]]
+title = "Three Homes"
+key = "C"
+tempo = [60, 160]
+feel = "Swing, two chords in a bar"
+idea = "Last week's idea without the tune. C, A♭ and E cut the octave in three equal parts, and a dominant opens each door."
+chords = """
+Cmaj9  | Imaj9 | 2 | E3 B3   | D4 G4
+Eb13   | V13   | 2 | Db3 G3  | C4 F4  | Ab
+Abmaj9 | Imaj9 | 2 | C3 G3   | Bb3 Eb4 | Ab
+B13    | V13   | 2 | D#3 A3  | C#4 G#4 | E
+Emaj9  | Imaj9 | 2 | D#3 G#3 | B3 F#4 | E
+G13    | V13   | 2 | B2 F3   | A3 E4
+Cmaj9  | Imaj9 | 4 | B2 E3   | G3 D4
+"""
+moves = [
+  "Each tonic goes up a minor third to the next dominant, and that one falls a fifth. The bass: C, E♭, A♭, B, E, G, C.",
+  "The outer two chords are both C, but the hand is a fourth lower at the end.",
+]
+practice = [
+  "Bass line alone, then bass and chords.",
+  "Use it instead of Dm9 G13 Cmaj9 in a slow tune: four bars, same start, same end.",
+  "Improvise with one four-note pattern for each chord. No variations yet.",
+]
+tunes = ["Any ii–V–I of four bars, as a substitution", "Fifth House"]
+listen = ["John Coltrane: Fifth House", "John Coltrane: Central Park West"]
+
+[[week]]
+title = "Exam: Giant Steps"
+key = "B"
+tempo = [80, 200]
+feel = "Swing"
+idea = "The first eight bars, for the left hand alone. The right hand is free, and it will need that. Slow is not a weakness here."
+chords = """
+Bmaj9  | Imaj9 | 2 | D#3 F#3 A#3 C#4
+D13    | V13   | 2 | C3 E3 F#3 B3  | G
+Gmaj9  | Imaj9 | 2 | B2 D3 F#3 A3  | G
+Bb13   | V13   | 2 | D3 G3 Ab3 C4  | Eb
+Ebmaj9 | Imaj9 | 4 | D3 F3 G3 Bb3  | Eb
+Am9    | ii9   | 2 | C3 E3 G3 B3   | G
+D13    | V13   | 2 | C3 E3 F#3 B3  | G
+Gmaj9  | Imaj9 | 2 | B2 D3 F#3 A3  | G
+Bb13   | V13   | 2 | D3 G3 Ab3 C4  | Eb
+Ebmaj9 | Imaj9 | 2 | D3 F3 G3 Bb3  | Eb
+F#13   | V13   | 2 | E3 G#3 A#3 D#4
+Bmaj9  | Imaj9 | 4 | D#3 F#3 A#3 C#4
+Fm9    | ii9   | 2 | Eb3 G3 Ab3 C4 | Eb
+Bb13   | V13   | 2 | D3 G3 Ab3 C4  | Eb
+"""
+moves = [
+  "B, G, E♭: week 38 with ii chords where the tune has time for them.",
+  "All shapes sit between B2 and D♯4. Your hand stays, the keys travel.",
+]
+practice = [
+  "Only the tonics: B, G, E♭, G, E♭, B. Hold each until the next one.",
+  "Add the dominants. Then the two ii chords.",
+  "Improvise with 1 2 3 5 on every chord at 80. Coltrane did that too, only faster.",
+]
+tunes = ["Giant Steps, bars 1 to 8"]
+listen = ["John Coltrane: Giant Steps", "Tommy Flanagan: Giant Steps"]
+
+# ---------------------------------------------------------------- Q4: repertoire
+
+[[week]]
+title = "Countdown"
+key = "D"
+tempo = [70, 180]
+feel = "Swing, two chords in a bar"
+idea = "Take week 13, the first four bars, and put the three homes between the ii and the I. Same start, same end, a different planet between them."
+chords = """
+Em9    | ii9   | 2 | G3 B3 D4 F#4
+F13    | V13   | 2 | A3 D4 Eb4 G4  | Bb
+Bbmaj9 | Imaj9 | 2 | A3 C4 D4 F4   | Bb
+Db13   | V13   | 2 | F3 Bb3 Cb4 Eb4 | Gb
+Gbmaj9 | Imaj9 | 2 | F3 Ab3 Bb3 Db4 | Gb
+A13    | V13   | 2 | G3 B3 C#4 F#4
+Dmaj9  | Imaj9 | 4 | F#3 A3 C#4 E4
+"""
+moves = [
+  "B♭, G♭, D: the tonics fall by major thirds and arrive on time.",
+  "Compare with Tune Up: Em9, A13, Dmaj9. The first and the last two chords are the same.",
+]
+practice = [
+  "Play four bars of Tune Up, then four bars of this. Same tempo.",
+  "Move it to C and to B♭. Then you have the form of the tune.",
+  "Improvise with a tenor or a drum track, without a bass.",
+]
+tunes = ["Countdown", "Tune Up, as a substitution"]
+listen = ["John Coltrane: Countdown", "Brad Mehldau: Countdown"]
+
+[[week]]
+title = "Body and Soul"
+key = "Db"
+tempo = [46, 72]
+feel = "Ballad"
+idea = "The tune begins on ii and takes five bars to say what it wants. A tritone swap, a blue IV and a falling diminished chord are all in there."
+chords = """
+Ebm9     | ii9        | 2 | Db3 Gb3 | Bb3 F4
+Bb7b9b13 | V7b9b13/ii | 2 | D3 Ab3  | Cb4 Gb4
+Ebm9     | ii9        | 2 | Db3 Gb3 | Bb3 F4
+D13      | ♭II13      | 2 | C3 F#3  | B3 E4
+Dbmaj9   | Imaj9      | 2 | C3 F3   | Ab3 Eb4
+Gb13     | IV13       | 2 | Fb3 Bb3 | Eb4 Ab4
+Fm9      | iii9       | 2 | Eb3 Ab3 | C4 G4
+Edim7    | ♭iii°7     | 2 | Db3 G3  | Bb3 E4
+Ebm9     | ii9        | 4 | Db3 Gb3 | Bb3 F4
+"""
+moves = [
+  "Bars 3 to 5 fall in the bass: G♭, F, E, E♭.",
+  "D13 is week 9 again: it stands for A♭7 and slides into D♭.",
+]
+practice = [
+  "Five flats. Say the notes before you play them.",
+  "Play the bridge in D: the same harmony starts a half step higher.",
+  "Listen to Coleman Hawkins until you can sing the first eight bars of his solo.",
+]
+tunes = ["Body and Soul, bars 1 to 5"]
+listen = ["Coleman Hawkins: Body and Soul", "Thelonious Monk: Body and Soul"]
+
+[[week]]
+title = "All Blues"
+key = "G"
+tempo = [60, 100]
+feel = "Slow six, two beats in a bar"
+meter = 2
+idea = "A blues in a slow six. The changes hardly move, and then bars 9 and 10 slide up a half step and back."
+chords = """
+G13  | I13    | 8 | F3 B3  | E4 A4
+C9   | IV9    | 4 | E3 Bb3 | D4 G4
+G13  | I13    | 4 | F3 B3  | E4 A4
+D7#9 | V7♯9   | 2 | F#3 C4 | F4 A4
+Eb7#9 | ♭VI7♯9 | 1 | G3 Db4 | Gb4 Bb4
+D7#9 | V7♯9   | 1 | F#3 C4 | F4 A4
+G13  | I13    | 4 | F3 B3  | E4 A4
+"""
+moves = [
+  "The sharp ninth is major and minor in one chord: F♯ at the bottom, F near the top.",
+  "In bar 10 one shape goes up a half step and comes back. Do not change the fingers.",
+]
+practice = [
+  "Left hand: the bass figure of the tune, G D E D F D E D.",
+  "The right hand plays a soft tremolo on two notes of the chord. Hold the mood.",
+  "Improvise with G mixolydian, and with G blues on bars 9 and 10.",
+]
+tunes = ["All Blues"]
+listen = ["Miles Davis: All Blues", "Chet Baker: All Blues"]
+
+[[week]]
+title = "Solar"
+key = "C minor"
+tempo = [70, 180]
+feel = "Swing"
+idea = "Twelve bars that look like a blues and are not one. Three major keys, F, E♭ and D♭, fall by whole steps. The end runs into the start."
+chords = """
+Cm(maj9) | i(maj9) | 8 | Eb3 G3 B3 D4
+Gm9      | ii9     | 4 | F3 A3 Bb3 D4 | F
+C13      | V13     | 4 | E3 A3 Bb3 D4 | F
+Fmaj9    | Imaj9   | 8 | E3 G3 A3 C4  | F
+Fm9      | ii9     | 4 | Eb3 G3 Ab3 C4 | Eb
+Bb13     | V13     | 4 | D3 G3 Ab3 C4 | Eb
+Ebmaj9   | Imaj9   | 4 | D3 F3 G3 Bb3 | Eb
+Ebm9     | ii9     | 2 | Db3 F3 Gb3 Bb3 | Db
+Ab13     | V13     | 2 | C3 F3 Gb3 Bb3 | Db
+Dbmaj9   | Imaj9   | 4 | C3 Eb3 F3 Ab3 | Db
+Dm7b5    | iiø7    | 2 | C3 D3 F3 Ab3
+G7b9b13  | V7b9b13 | 2 | B2 Eb3 F3 Ab3
+"""
+moves = [
+  "These are the stairs of week 3, one step lower, inside a minor frame.",
+  "From bar 3 the hand sinks from F to B. Then the first chord lifts it again.",
+]
+practice = [
+  "Play four choruses without a stop. Bar 12 must run into bar 1.",
+  "Mark bar 1 with an accent, so you never lose the form.",
+  "Improvise and play over the end of the chorus, not up to it.",
+]
+tunes = ["Solar"]
+listen = ["Miles Davis: Solar", "Bill Evans Trio: Solar"]
+
+[[week]]
+title = "Night and Day"
+key = "C"
+tempo = [70, 180]
+feel = "Swing or bossa"
+idea = "Start as far from home as you can, on the sharp fourth, and walk down by half steps until C is the only place left."
+chords = """
+F#m7b5 | ♯ivø7  | 4 | E3 A3  | C4 F#4
+Fm7    | iv7    | 4 | Eb3 Ab3 | C4 F4
+Em7    | iii7   | 4 | D3 G3  | B3 E4
+Ebdim7 | ♭iii°7 | 4 | C3 Gb3 | A3 Eb4
+Dm7    | ii7    | 4 | C3 F3  | A3 D4
+G13    | V13    | 4 | B2 F3  | A3 E4
+Cmaj9  | Imaj9  | 8 | B2 E3  | G3 D4
+"""
+moves = [
+  "The root is on top: F♯, F, E, E♭, D. The bass can play the same line two octaves lower.",
+  "F♯m7♭5 to Fm7: every voice falls a half step, and C stays.",
+]
+practice = [
+  "Right hand alone, then left hand alone. Each one is a duet.",
+  "Use it as a long intro to any tune in C.",
+  "Improvise with a chromatic target: hit F♯, F, E, E♭, D on the downbeats.",
+]
+tunes = ["Night and Day, bars 9 to 16 of the chorus"]
+listen = [
+  "Stan Getz & Bill Evans: Night and Day",
+  "Joe Henderson: Night and Day",
+]
+
+[[week]]
+title = "Cherokee Bridge"
+key = "Bb"
+tempo = [100, 240]
+feel = "Fast swing"
+idea = "Charlie Parker practised this bridge until it was easy. B, A, G, then back to B♭: ii–V–I, down by whole steps, at any speed."
+chords = """
+C#m9  | ii9   | 4 | E3 G#3 B3 D#4 | B
+F#13  | V13   | 4 | E3 G#3 A#3 D#4 | B
+Bmaj9 | Imaj9 | 8 | D#3 F#3 A#3 C#4 | B
+Bm9   | ii9   | 4 | D3 F#3 A3 C#4 | A
+E13   | V13   | 4 | D3 F#3 G#3 C#4 | A
+Amaj9 | Imaj9 | 8 | C#3 E3 G#3 B3 | A
+Am9   | ii9   | 4 | C3 E3 G3 B3   | G
+D13   | V13   | 4 | C3 E3 F#3 B3  | G
+Gmaj9 | Imaj9 | 8 | B2 D3 F#3 A3  | G
+Gm9   | vi9   | 4 | Bb2 D3 F3 A3
+C13   | V13/V | 4 | Bb2 D3 E3 A3
+Cm9   | ii9   | 4 | Eb3 G3 Bb3 D4
+F13   | V13   | 4 | Eb3 G3 A3 D4
+"""
+moves = [
+  "The same three grips, three times. Only the last four bars are different.",
+  "Bmaj9 to Bm9 is the old trick from week 3: the third and the seventh fall.",
+]
+practice = [
+  "Play in two: half notes at 60 are a fast tempo already.",
+  "Left hand short, on 1 and the and of 2. Leave the rest to the drummer.",
+  "Improvise with one phrase of two bars, and move it down three times.",
+]
+tunes = ["Cherokee, the bridge", "Ko-Ko"]
+listen = ["Charlie Parker: Ko-Ko", "Clifford Brown: Cherokee"]
+
+[[week]]
+title = "Church"
+key = "F"
+tempo = [56, 92]
+feel = "Slow twelve-eight"
+idea = "Plain triads over a walking bass. The bass climbs from F to C, turns, and sits down. No colour needed. Put the weight on 2 and 4."
+chords = """
+F     | I      | 2 | F2  | A3 C4 F4
+F7/A  | I7     | 2 | A2  | C4 Eb4 F4
+Bb    | IV     | 2 | Bb2 | Bb3 D4 F4
+Bdim7 | ♯iv°7  | 2 | B2  | Ab3 D4 F4
+F/C   | I      | 2 | C3  | A3 C4 F4
+D7b9  | V7b9/ii | 2 | D3 | C4 Eb4 F#4 A4
+Gm7   | ii7    | 2 | G2  | Bb3 D4 F4
+C9sus | V9sus  | 2 | C3  | Bb3 D4 F4
+F     | I      | 4 | F2  | A3 C4 F4
+"""
+moves = [
+  "The bass: F, A, B♭, B, C. The B is the gospel note. Lean on it.",
+  "F stays on top of nearly everything. It moves only for D7♭9.",
+]
+practice = [
+  "Left hand in octaves if your hand is big enough.",
+  "Add the amen at the end: F, B♭, F.",
+  "Improvise with F major blues: F G A♭ A C D.",
+]
+tunes = ["Georgia on My Mind", "Come Sunday", "Any gospel ending"]
+listen = ["Ray Charles: Georgia on My Mind", "Oscar Peterson: Hymn to Freedom"]
+
+[[week]]
+title = "In Three"
+key = "Bb"
+tempo = [80, 170]
+feel = "Jazz waltz"
+meter = 3
+idea = "A waltz made of small lifts. Each dominant with a flat thirteenth pushes the next bar up, and the voices sink all the same."
+chords = """
+Bbmaj9  | Imaj9      | 3 | D3 A3  | C4 F4
+D7b9b13 | V7b9b13/vi | 3 | C3 F#3 | Bb3 Eb4
+Ebmaj9  | IVmaj9     | 3 | D3 G3  | Bb3 F4
+G7b9b13 | V7b9b13/ii | 3 | B2 F3  | Ab3 Eb4
+Cm9     | ii9        | 3 | Bb2 Eb3 | G3 D4
+G7b9b13 | V7b9b13/ii | 3 | B2 F3  | Ab3 Eb4
+C13     | V13/V      | 3 | Bb2 E3 | A3 D4
+F13     | V13        | 3 | A2 Eb3 | G3 D4
+"""
+moves = [
+  "D7 leads to E♭ and not to G minor. The bass goes up a half step, and it feels like a surprise each time.",
+  "In the last four bars the bottom voice circles around B♭ and lands on A.",
+]
+practice = [
+  "Feel one beat for each bar. Tap 1 and the and of 2.",
+  "Play the chord on 2 and 3, and leave 1 to the bass.",
+  "Improvise in groups of two over the three.",
+]
+tunes = ["Someday My Prince Will Come, bars 1 to 8"]
+listen = [
+  "Miles Davis: Someday My Prince Will Come",
+  "Bill Evans Trio: Someday My Prince Will Come",
+]
+
+[[week]]
+title = "Naima"
+key = "Ab"
+tempo = [44, 60]
+feel = "Ballad"
+idea = "One bass note, E♭, under four chords. The harmony floats up there like cold light, and at the end the bass lets go."
+chords = """
+Dbmaj7/Eb  | IVmaj7    | 4 | Eb2 | Ab3 C4 F4
+Ebm9       | v9        | 4 | Eb2 | Gb3 Bb3 Db4 F4
+Amaj7#5/Eb | ♭IImaj7♯5 | 2 | Eb2 | G#3 C#4 E#4
+Gmaj7#5/Eb | VIImaj7♯5 | 2 | Eb2 | F#3 B3 D#4
+Abmaj9     | Imaj9     | 4 | Ab2 | G3 Bb3 C4 Eb4
+"""
+moves = [
+  "The two strange chords are plain triads in the right hand: C♯ major, then B major.",
+  "They fall a whole step together, and then the line steps up into A♭.",
+]
+practice = [
+  "Hold the bass with the pedal. Change the right hand as if it were glass.",
+  "Play the bass as a slow heartbeat: long, short, long.",
+  "Do not improvise. Play the melody three ways.",
+]
+tunes = ["Naima, bars 1 to 4"]
+listen = ["John Coltrane: Naima", "McCoy Tyner: Naima"]
+
+[[week]]
+title = "Alice's Blues"
+key = "F"
+tempo = [70, 170]
+feel = "Swing"
+idea = "Parker fills the blues with ii–V pairs. They walk down from E to G by steps and half steps, and still it is twelve bars."
+chords = """
+Fmaj9   | Imaj9   | 4 | E3 G3 A3 C4
+Em7b5   | viiø7   | 2 | D3 E3 G3 Bb3
+A7b9b13 | V7b9b13/vi | 2 | C#3 F3 G3 Bb3
+Dm9     | vi9     | 2 | C3 E3 F3 A3
+G13     | V13/V   | 2 | B2 E3 F3 A3
+Cm9     | v9      | 2 | Eb3 G3 Bb3 D4
+F13     | I13     | 2 | Eb3 G3 A3 D4
+Bb13    | IV13    | 4 | D3 G3 Ab3 C4
+Bbm9    | iv9     | 2 | Db3 F3 Ab3 C4
+Eb13    | ♭VII13  | 2 | Db3 F3 G3 C4
+Am9     | iii9    | 2 | C3 E3 G3 B3
+D13     | V13/ii  | 2 | C3 E3 F#3 B3
+Abm9    | ♭iii9   | 2 | Cb3 Eb3 Gb3 Bb3
+Db13    | ♭VI13   | 2 | Cb3 Eb3 F3 Bb3
+Gm9     | ii9     | 4 | F3 A3 Bb3 D4
+C13     | V13     | 4 | E3 A3 Bb3 D4
+Fmaj9   | Imaj9   | 2 | E3 G3 A3 C4
+D7b9b13 | V7b9b13/ii | 2 | F#3 Bb3 C4 Eb4
+Gm9     | ii9     | 2 | F3 A3 Bb3 D4
+C13     | V13     | 2 | E3 A3 Bb3 D4
+"""
+moves = [
+  "Bars 6 to 8: B♭ minor, A minor, A♭ minor. The side slip, two times.",
+  "Bar 5 is still IV and bar 9 is ii. The skeleton is the jazz blues from week 7.",
+]
+practice = [
+  "Bars 1 to 5, then 6 to 9, then 9 to 12. Join them on Friday.",
+  "Play only the roots with a swing feel, twelve bars, no stops.",
+  "Improvise with a chord tone on every 1 and 3.",
+]
+tunes = ["Blues for Alice"]
+listen = ["Charlie Parker: Blues for Alice", "Tommy Flanagan: Confirmation"]
+
+[[week]]
+title = "Half Step Home"
+key = "F"
+tempo = [70, 140]
+feel = "Bossa nova"
+idea = "The best-known bossa of all is a list of things you know: a bright II, a ii, a tritone swap."
+chords = """
+Fmaj9 | Imaj9  | 8 | E3 A3  | C4 G4
+G13   | V13/V  | 8 | F3 B3  | E4 A4
+Gm9   | ii9    | 4 | F3 Bb3 | D4 A4
+Gb13  | ♭II13  | 4 | Fb3 Bb3 | Eb4 Ab4
+Fmaj9 | Imaj9  | 4 | E3 A3  | C4 G4
+Gb13  | ♭II13  | 4 | Fb3 Bb3 | Eb4 Ab4
+"""
+moves = [
+  "G13 to Gm9: B falls to B♭, E falls to D, and F and A stay.",
+  "The top line G, A, A, A♭, G is already a melody.",
+]
+practice = [
+  "Bossa rhythm in the right hand, root and fifth in the left. You need week 19 now.",
+  "Play the bridge from a recording. It starts in G♭ and does not explain itself.",
+  "Sing the melody and comp for yourself.",
+]
+tunes = ["The Girl from Ipanema, the A section"]
+listen = [
+  "Stan Getz: The Girl from Ipanema",
+  "Antônio Carlos Jobim: The Girl from Ipanema",
+]
+
+[[week]]
+title = "Silent Night, Reharmonised"
+key = "C"
+tempo = [50, 80]
+feel = "Slow three"
+meter = 3
+idea = "A melody from 1818 that everyone in the room knows. The main note of each bar is on top. Everything below it is from this year."
+chords = """
+C6/9  | I6/9   | 3 | E3 A3 | D4 G4
+Am9   | vi9    | 3 | C3 G3 | B3 E4
+Fmaj9 | IVmaj9 | 3 | E3 A3 | C4 G4
+Em7   | iii7   | 3 | D3 G3 | B3 E4
+Dm9   | ii9    | 3 | F3 C4 | E4 A4 D5
+G13   | V13    | 3 | F3 A3 | E4 B4
+Cmaj9 | Imaj9  | 3 | E3 B3 | D4 G4 C5
+C9    | I9     | 3 | E3 Bb3 | D4 G4
+"""
+moves = [
+  "The top notes are the tune: G, E, G, E, D, B, C, G. Fill in the short notes yourself.",
+  "C9 in the last bar turns home into a dominant and sends you to F for the next line.",
+]
+practice = [
+  "Play the tune with plain C, F and G first. Then this.",
+  "Finish the song: the next line starts on F. You have the tools.",
+  "Play it for somebody on Friday 24 December.",
+]
+tunes = ["Silent Night, bars 1 to 8", "Any carol: melody on top, week 16 below"]
+listen = [
+  "Bill Evans: Santa Claus Is Coming to Town",
+  "Dinah Washington: Silent Night",
+]
+
+[[week]]
+title = "The Whole Circle"
+key = "C"
+tempo = [60, 200]
+feel = "Swing"
+idea = "Twelve dominants, all twelve keys, one hand. In January this was a wall. Play it once each day and close the book."
+chords = """
+C13  | I13     | 4 | E3 A3 Bb3 D4
+F13  | IV13    | 4 | Eb3 G3 A3 D4
+Bb13 | ♭VII13  | 4 | D3 G3 Ab3 C4
+Eb13 | ♭III13  | 4 | Db3 F3 G3 C4
+Ab13 | ♭VI13   | 4 | C3 F3 Gb3 Bb3
+Db13 | ♭II13   | 4 | Cb3 Eb3 F3 Bb3
+F#13 | ♯IV13   | 4 | E3 G#3 A#3 D#4
+B13  | VII13   | 4 | D#3 G#3 A3 C#4
+E13  | III13   | 4 | D3 F#3 G#3 C#4
+A13  | VI13    | 4 | C#3 F#3 G3 B3
+D13  | II13    | 4 | C3 E3 F#3 B3
+G13  | V13     | 4 | B2 E3 F3 A3
+"""
+moves = [
+  "Two forms take turns, and the bottom voice falls by half steps. After six chords you jump up and start again.",
+  "It is a blues, a bridge and a cadence. It is every tune in this book.",
+]
+practice = [
+  "One lap a day. No stops, any tempo.",
+  "Put a ii in front of each dominant: two beats each.",
+  "Then stop practising. Play a tune for someone.",
+]
+tunes = ["All of them"]
+listen = ["Oscar Peterson: C Jam Blues", "Keith Jarrett: My Song"]

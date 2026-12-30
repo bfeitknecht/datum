@@ -1,0 +1,97 @@
+# The four issues, one for each quarter: 13 weeks, 32 pages, 8 sheets of A4.
+
+[[issue]]
+name = "No Root"
+ink = "#8FE3FF"
+deck = "The left hand, alone"
+rules = [
+  [
+    "Drop the root",
+    "The bass player has it. You keep the third, the seventh and two colours: four notes, one hand.",
+  ],
+  [
+    "Two forms",
+    "Form A has the third at the bottom: 3 5 7 9. Form B has the seventh at the bottom: 7 9 3 5. On a dominant, the thirteenth takes the place of the fifth.",
+  ],
+  [
+    "They take turns",
+    "A ii in form A goes to a V in form B, and to a I in form A. One finger moves, then the hand steps down.",
+  ],
+  [
+    "Stay in the middle",
+    "Keep the lowest note between B♭2 and G3. Lower is mud. Higher is in the way of your right hand.",
+  ],
+]
+goal = "On 4 April you can comp any ii–V–I with the left hand, play a jazz blues, and improvise over Autumn Leaves and Tune Up without a book."
+
+[[issue]]
+name = "Two Hands"
+ink = "#6C7BFF"
+deck = "Open voicings and first tunes"
+rules = [
+  [
+    "Spread it",
+    "The same four notes in two hands sound twice as big. Leave space at the bottom and put close notes at the top.",
+  ],
+  [
+    "Top note first",
+    "People hear the highest note as a melody. Choose it, then hang the chord below it.",
+  ],
+  [
+    "Move less",
+    "Keep the notes that two chords share. Move the others by a step. When you must jump, jump with everything.",
+  ],
+  [
+    "Know who plays bass",
+    "Alone, you play the root. With a bass player, you do not. Learn each week both ways.",
+  ],
+]
+goal = "On 4 July you can play Blue Bossa and Misty alone, comp a minor blues and rhythm changes, and harmonise a melody with locked hands."
+
+[[issue]]
+name = "Colour"
+ink = "#D6FF3F"
+deck = "Altered, bright, modal, symmetrical"
+rules = [
+  [
+    "One triad on top",
+    "Third and seventh in the left hand, a plain major triad in the right. The triad decides the colour.",
+  ],
+  [
+    "Three recipes",
+    "Triad a whole step above the root: 13♯11. Triad on the flat sixth: altered. Triad on the sixth: 13♭9.",
+  ],
+  [
+    "Bend, then resolve",
+    "A colour is a promise. The altered note goes home by a half step, in the same finger if you can.",
+  ],
+  [
+    "Or do not resolve",
+    "Modal tunes have no promise. There the shape, the register and the rhythm do the work.",
+  ],
+]
+goal = "On 3 October you can colour any dominant in three ways, play Stella by Starlight and Blue in Green, and walk through Giant Steps with one hand."
+
+[[issue]]
+name = "Repertoire"
+ink = "#FF5A36"
+deck = "Thirteen tunes to play for people"
+rules = [
+  [
+    "Ears first",
+    "Listen to the record every day for a week. If you can sing it, you can play it.",
+  ],
+  [
+    "Bass, then shell, then shape",
+    "Learn the roots. Add thirds and sevenths. Add the voicing of the week last.",
+  ],
+  [
+    "Form is memory",
+    "Do not learn 32 chords. Learn four sentences: this is a ii–V, this is a side slip, this is the back door.",
+  ],
+  [
+    "Finish it",
+    "An intro, one chorus of melody, one of improvisation, an ending. Then play it for one person.",
+  ],
+]
+goal = "On 2 January 2028 you have a set: a blues, a ballad, a waltz, a bossa, a fast one, and a carol for Christmas Eve."

@@ -1,12 +1,12 @@
 [project]
 name = "datum"
 version = "0"
-description = "Build tools of the almanac: page images and the web edition"
+description = "Build tools of the book: the music, the scores and the web edition"
 requires-python = ">=3.14"
-dependencies = ["segno>=1.6"]
+dependencies = []
 
 [dependency-groups]
-# Only `just generate --fonts` needs these.
+# Only `just generate` needs this.
 fonts = ["fonttools>=4.60"]
 
 [tool.uv]

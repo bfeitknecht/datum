@@ -1,6 +1,6 @@
 {
   # The tools for this repository: `nix develop`, or direnv (`.envrc`).
-  description = "datum: a weekly almanac of jazz harmony for 2027, on paper and on screen";
+  description = "datum: a year of jazz piano for 2027, on paper and on screen";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -38,13 +38,13 @@
           packages = [
             (treefmt pkgs)
             pkgs.typst
-            # cwebp
-            pkgs.libwebp
+            # The scores
+            pkgs.lilypond
             pkgs.just
             pkgs.uv
             pkgs.ruff
             pkgs.ty
-            # `just generate --fonts`
+            # `just generate`
             pkgs.woff2
             # `just serve`
             pkgs.live-server
