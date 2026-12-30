@@ -3,6 +3,9 @@
 A year of jazz piano for 2027. Fifty-two weeks, one progression a week, written out for the hands: score, keyboards,
 voice leading, practice, tunes and records. For a player who knows the theory and wants it in the fingers.
 
+The design has three voices. A mathematics textbook (STIX Two) states the week as a proposition with a proof. A terminal
+(Commit Mono) keeps the log. The voices of each chord are snakes, and one that never moves is asleep.
+
 | Issue         | Weeks    | What you learn                                             |
 | ------------- | -------- | ---------------------------------------------------------- |
 | 1. No Root    | 1 to 13  | Rootless voicings for the left hand, the jazz blues        |
@@ -10,7 +13,7 @@ voice leading, practice, tunes and records. For a player who knows the theory an
 | 3. Colour     | 27 to 39 | Altered and symmetrical sounds, modal tunes, Giant Steps   |
 | 4. Repertoire | 40 to 52 | Tunes to play for people, from All Blues to a Silent Night |
 
-The web edition is for <https://datum.0xbf.ch>. It plays each progression.
+The web edition is for <https://datum.0xbf.ch>. It plays each progression. The keys are `h`, `l` and the space bar.
 
 ## Print
 

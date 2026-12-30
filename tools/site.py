@@ -28,7 +28,7 @@ BLACK = {1, 3, 6, 8, 10}
 def version() -> str:
     """A stamp for the asset URLs, so that a browser does not mix two builds."""
     digest = hashlib.sha256()
-    for path in (WEB / "styles.css", WEB / "player.js", BUILD / "datum.pdf"):
+    for path in (WEB / "styles.css", WEB / "datum.js", BUILD / "datum.pdf"):
         digest.update(path.read_bytes())
     return digest.hexdigest()[:10]
 
@@ -53,38 +53,76 @@ def dates(week: dict) -> str:
 # ---------------------------------------------------------------- pictures, the same as in book/theme.typ
 
 
-def voices_svg(week: dict) -> str:
-    """The voices of a progression: time goes right, pitch goes up. White is the right hand."""
+def voices(week: dict) -> str:
+    """The voices of a progression. Time goes right, pitch goes up. Each voice is an animal, white in the right hand."""
     chords = week["chords"]
     total = sum(c["beats"] for c in chords)
     midi = [n["midi"] for c in chords for n in c["notes"]]
     width, step, thick = 240, 6, 5
     height = (max(midi) - min(midi) + 1) * step
     slant = min(width / total * 0.7, 8)
-    shapes = []
+    animals = []
     for voice in range(max(len(c["notes"]) for c in chords)):
         line: list[tuple[float, float]] = []
-        for i, chord in enumerate(chords):
-            if voice >= len(chord["notes"]):
+        shapes = []
+        own = [c["notes"][voice] if voice < len(c["notes"]) else None for c in chords]
+        for i, (chord, note) in enumerate(zip(chords, own, strict=True)):
+            if not note:
                 continue
-            note = chord["notes"][voice]
-            following = chords[i + 1]["notes"][voice : voice + 1] if i + 1 < len(chords) else []
+            following = own[i + 1] if i + 1 < len(own) else None
             left, right = (width * b / total for b in (chord["start"], chord["start"] + chord["beats"]))
             y = (max(midi) - note["midi"]) * step
-            line += [(left, y), (right - slant if following else right, y)]
-            if following and following[0]["hand"] == note["hand"]:
+            line += [(left if i else -4, y), (right - slant if following else right, y)]
+            if following and following["hand"] == note["hand"]:
                 continue
             if following:
-                line.append((right, (max(midi) - following[0]["midi"]) * step))
-            outline = [*line, *((px, py + thick) for px, py in reversed(line))]
-            points = " ".join(f"{px:.1f},{py:.1f}" for px, py in outline)
-            colour = ' class="voice--right"' if note["hand"] == "right" else ""
-            shapes.append(f'<polygon{colour} points="{points}"/>')
+                line.append((right, (max(midi) - following["midi"]) * step))
+            points = " ".join(f"{px:.1f},{py:.1f}" for px, py in [*line, *((x, y + thick) for x, y in reversed(line))])
+            shapes.append(f'<polygon class="hand--{note["hand"]}" points="{points}"/>')
             line = []
-    return (
-        f'<svg class="voices" viewBox="0 0 {width} {height}" preserveAspectRatio="none" '
-        f'aria-hidden="true">{"".join(shapes)}</svg>'
+        head = ""
+        last = own[-1]
+        if last:
+            asleep = len({n["midi"] if n else None for n in own}) == 1
+            top = ((max(midi) - last["midi"]) * step + thick / 2) / height * 100
+            size = thick * 1.6 / height * 100
+            head = (
+                f'<i class="head hand--{last["hand"]}{" head--asleep" if asleep else ""}" '
+                f'style="top:{top:.2f}%;height:{size:.2f}%"><b class="eye"></b></i>'
+            )
+        moves = [int(bool(a and b and a["midi"] != b["midi"])) for a, b in zip([None, *own], own, strict=False)]
+        animals.append(
+            f'<div class="voice" style="--voice:{voice}" data-moves="{"".join(map(str, moves))}">'
+            f'<svg viewBox="0 0 {width} {height}" preserveAspectRatio="none">{"".join(shapes)}</svg>{head}</div>'
+        )
+    return f'<div class="voices" aria-hidden="true">{"".join(animals)}</div>'
+
+
+def mathml(week: dict) -> str:
+    """The voicing matrix and the travel of the hands, as in the book."""
+    chords = week["chords"]
+    low = min(c["notes"][0]["midi"] for c in chords)
+    rows = "".join(
+        "<mtr>"
+        + "".join(
+            f"<mtd><mn>{c['notes'][voice]['midi'] - low}</mn></mtd>"
+            if voice < len(c["notes"])
+            else "<mtd><mo>·</mo></mtd>"
+            for c in chords
+        )
+        + "</mtr>"
+        for voice in reversed(range(max(len(c["notes"]) for c in chords)))
     )
+    column = "<msub><mi>v</mi><mi>i</mi></msub>"
+    following = "<msub><mi>v</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub>"
+    norm = f"<msub><mrow><mo>‖</mo>{following}<mo>−</mo>{column}<mo>‖</mo></mrow><mn>1</mn></msub>"
+    start = "<mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow>"
+    return f"""<div class="scroll"><math display="block"><mi>V</mi><mo>=</mo>
+<mrow><mo>(</mo><mtable>{rows}</mtable><mo>)</mo></mrow></math></div>
+<p>Each column <math>{column}</math> is a chord, in half steps above the lowest note.
+In {week["bars"]} bars the hands travel</p>
+<div class="qed"><math display="block"><munderover><mo>∑</mo>{start}<mn>{len(chords) - 1}</mn></munderover>
+{norm}<mo>=</mo><mn>{week["travel"]}</mn><mtext>&nbsp;half steps.</mtext></math><span>∎</span></div>"""
 
 
 def keyboard_svg(chord: dict, low: int, high: int) -> str:
@@ -123,7 +161,7 @@ def shapes(week: dict) -> str:
         identity = (chord["symbol"], *(n["midi"] for n in chord["notes"]))
         if identity not in cards:
             cards[identity] = (
-                f'<li class="shape" id="shape-{len(cards)}"><b class="shape__name">{esc(chord["symbol"])}</b>'
+                f'<li class="shape" id="shape-{len(cards)}"><b>{esc(chord["symbol"])}</b>'
                 f"{keyboard_svg(chord, low, high)}</li>"
             )
         chord["shape"] = list(cards).index(identity)
@@ -133,7 +171,7 @@ def shapes(week: dict) -> str:
 # ---------------------------------------------------------------- pages
 
 
-def shell(title: str, body: str, *, path: str, here: str, issue: int, description: str, script: str = "") -> str:
+def shell(title: str, body: str, *, path: str, here: str, issue: int, description: str, music: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -148,19 +186,14 @@ def shell(title: str, body: str, *, path: str, here: str, issue: int, descriptio
 <meta property="og:image" content="{ORIGIN}/cover-{issue}.png">
 <link rel="canonical" href="{ORIGIN}/{path}">
 <link rel="icon" href="{here}icon.svg" type="image/svg+xml">
-<link rel="preload" href="{here}fonts/archivo-expanded-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{here}fonts/STIXTwoText-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{here}fonts/CommitMono-400-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{here}styles.css?v={V}">
 </head>
 <body style="--accent: {ISSUES[issue - 1]["ink"]}">
 <a class="skip" href="#main">Skip to content</a>
 {body}
-<footer class="foot">
-<span>Datum 2027</span>
-<a href="{here}datum.pdf?v={V}">PDF</a>
-<a href="{here}index.html#print">Print</a>
-<a href="{SOURCE}">Source</a>
-</footer>
-{script}
+{music}<script src="{here}datum.js?v={V}" defer></script>
 </body>
 </html>
 """
@@ -171,119 +204,128 @@ def index() -> str:
     for number, issue in enumerate(ISSUES, 1):
         own = [w for w in WEEKS if issue_of(w) == number]
         cards = "".join(
-            f'<a class="card" href="weeks/{w["n"]}.html" data-monday="{w["days"][0]}">{voices_svg(w)}'
-            f'<span class="card__n">{w["n"]:02d}</span><b class="card__title">{esc(w["title"])}</b>'
+            f'<a class="card" href="weeks/{w["n"]}.html" data-monday="{w["days"][0]}">'
+            f'<span class="card__stage">{voices(w)}</span>'
+            f'<span class="card__title"><span class="soft">§{w["n"]}</span> {esc(w["title"])}</span>'
             f'<span class="mono">{esc(w["key"])}</span></a>'
             for w in own
         )
-        sections.append(f"""<section class="issue" style="--accent: {issue["ink"]}" id="issue-{number}">
-<header class="issue__head"><span class="issue__n">{number}</span>
-<div><h2>{esc(issue["name"])}</h2><p class="lead">{esc(issue["deck"])}. {esc(issue["goal"])}</p>
-<a class="button" href="datum-{number}.pdf?v={V}">Print booklet {number}</a></div></header>
+        sections.append(f"""<section style="--accent: {issue["ink"]}" id="issue-{number}">
+<header class="issue__head"><h2><span class="soft">{number}</span> {esc(issue["name"])}</h2>
+<p><b>Theorem.</b> <em>{esc(issue["goal"])}</em></p>
+<p class="mono"><a href="datum-{number}.pdf?v={V}">datum-{number}.pdf</a></p></header>
 <div class="cards">{cards}</div>
 </section>""")
     covers = "".join(
         f'<a href="datum-{n}.pdf?v={V}"><img src="cover-{n}.png?v={V}" width="641" height="909" loading="lazy" '
-        f'alt="Booklet {n}: {esc(issue["name"])}"></a>'
+        f'alt="Booklet {n}, {esc(issue["name"])}"></a>'
         for n, issue in enumerate(ISSUES, 1)
     )
     body = f"""<main id="main">
-<header class="hero"><h1>Datum</h1>
-<div class="hero__row"><p class="lead">52 weeks of jazz piano for 2027. One progression a week, written out for the hands:
-voicings, keyboards, practice, tunes and records. Four booklets to print, or play it here.</p>
-<nav class="buttons" aria-label="Start"><a class="button button--ink" id="now" href="weeks/1.html">Start with week 1</a>
-<a class="button" href="#print">Print it</a></nav></div></header>
+<header class="hero" data-field="7"><canvas class="field" aria-hidden="true"></canvas>
+<div class="window"><span class="window__name">datum 2027</span>
+<h1>Datum</h1>
+<p>A year of jazz piano. One progression a week, written out for the hands, with a proof, three exercises and
+something to listen to.</p>
+<p class="mono"><a id="now" href="weeks/1.html">open week 1</a> <a href="#print">print</a></p></div>
+<div class="hero__voices">{voices(WEEKS[41])}</div></header>
 {"".join(sections)}
-<section class="print" id="print"><h2>Print it</h2>
+<section class="print" id="print">
+<h2>Print</h2>
 <div class="covers">{covers}</div>
-<ol class="steps">
-<li>Choose a booklet. Each one has 8 sheets of A4 for 13 weeks.</li>
-<li>Print on both sides, <b>flip on the short edge</b>, at 100 %.</li>
-<li>Fold the stack in the middle. Staple it twice on the fold.</li>
+<p><b>Algorithm</b> (Booklet).</p>
+<ol class="exercises">
+<li>Take one issue. It has 13 weeks on 8 sheets of A4.</li>
+<li>Print on both sides at 100 %, and flip on the short edge.</li>
+<li>Fold the stack in the middle and staple it twice on the fold.</li>
 </ol>
-<p>For the screen or a tablet: <a href="datum.pdf?v={V}">all 128 pages as A5</a>.</p>
+<p>For a screen, there is <a href="datum.pdf?v={V}">one file with all 128 pages</a>.</p>
 </section>
-</main>"""
-    script = f'<script src="player.js?v={V}" defer></script>'
+</main>
+<footer class="status"><span>datum</span><span class="status__keys"><a href="{SOURCE}">source</a></span></footer>"""
     return shell(
-        "Datum 2027: a year of jazz piano",
+        "Datum 2027, a year of jazz piano",
         body,
         path="",
         here="",
         issue=1,
-        description="52 weeks of jazz piano for 2027: one progression a week, with voicings, practice, tunes and records.",
-        script=script,
+        description="A year of jazz piano. One progression a week, written out for the hands.",
     )
-
-
-def ordered(items: list[str]) -> str:
-    return f'<ol class="points">{"".join(f"<li>{esc(item)}</li>" for item in items)}</ol>'
 
 
 def week_page(week: dict) -> str:
     n = week["n"]
+    issue = issue_of(week)
     low, high = week["tempo"]
     cards = shapes(week)
-    links = [(n - 1, "←"), (n + 1, "→")]
-    pager = "".join(
-        f'<a href="{m}.html" aria-label="Week {m}: {esc(WEEKS[m - 1]["title"])}">{arrow}</a>'
-        for m, arrow in links
+    windows = "".join(
+        f'<a href="{m}.html" title="{esc(WEEKS[m - 1]["title"])}"{" aria-current=page" if m == n else ""}>{m}</a>'
+        for m in range(13 * issue - 12, 13 * issue + 1)
+    )
+    ends = "".join(
+        f'<a href="{m}.html" id="{name}" aria-label="Week {m}, {esc(WEEKS[m - 1]["title"])}">{key}</a>'
+        for m, name, key in ((n - 1, "previous", "h ←"), (n + 1, "next", "→ l"))
         if 1 <= m <= len(WEEKS)
     )
+    proof = " ".join(f"({'i' * i}) {esc(move)}" for i, move in enumerate(week["moves"], 1))
+    exercises = "".join(f'<li data-n="{n}.{i}">{esc(item)}</li>' for i, item in enumerate(week["practice"], 1))
     tunes = "".join(f"<li>{esc(tune)}</li>" for tune in week["tunes"])
-    listen = "".join(f"<li>{esc(t['title'])}<br><span>{esc(t['artist'])}</span></li>" for t in week["listen"])
+    listen = "".join(
+        f"<li>[{i}] {esc(t['artist'])}, <em>{esc(t['title'])}</em></li>" for i, t in enumerate(week["listen"], 1)
+    )
     data = [
-        {
-            "start": c["start"],
-            "beats": c["beats"],
-            "shape": c["shape"],
-            "bass": c["bass"],
-            "notes": [m["midi"] for m in c["notes"]],
-        }
+        {"start": c["start"], "beats": c["beats"], "shape": c["shape"], "bass": c["bass"]}
+        | {"notes": [m["midi"] for m in c["notes"]]}
         for c in week["chords"]
     ]
-    body = f"""<header class="bar"><a href="../index.html">Datum</a><span>Week {n:02d}</span>
-<span class="bar__wide">{dates(week)}</span><span>{esc(week["key"])}</span><nav aria-label="Weeks">{pager}</nav></header>
-<main id="main">
-<h1 class="title">{esc(week["title"])}</h1>
-<div class="stage">{voices_svg(week)}<i class="stage__now" hidden></i></div>
-<form class="player" id="player" hidden>
-<button class="button button--ink" type="button" id="play">Play</button>
-<label>Tempo <input type="range" id="tempo" min="{low}" max="{high}" value="{low}" step="2"><output for="tempo">{low}</output></label>
-<label><input type="checkbox" id="bass" checked> Bass</label>
-<label><input type="checkbox" id="click"> Click</label>
-</form>
-<div class="score"><img src="../scores/{n:02d}.svg?v={V}" alt="Score: {esc(" ".join(c["symbol"] for c in week["chords"]))}"></div>
-{cards}
-<p class="legend mono"><i class="swatch"></i> Left hand <i class="swatch swatch--right"></i> Right hand</p>
-<section class="idea"><p>{esc(week["idea"])}</p><span aria-hidden="true">{n:02d}</span></section>
-<div class="columns">
-<section><h2>How it moves</h2>{ordered(week["moves"])}</section>
-<section><h2>Practise</h2><p class="mono">{esc(week["feel"])} · {low} to {high}</p>{ordered(week["practice"])}</section>
-<section><h2>Play it in</h2><ul class="list">{tunes}</ul></section>
-<section><h2>Listen</h2><ul class="list">{listen}</ul>
-<a class="button" href="{esc(week["link"])}">Open in polyphony</a></section>
-</div>
-</main>"""
-    payload = json.dumps({"meter": week["meter"], "chords": data}, separators=(",", ":"))
-    script = (
-        f'<script type="application/json" id="music">{payload}</script><script src="../player.js?v={V}" defer></script>'
+    total = sum(c["beats"] for c in week["chords"])
+    travel = "".join(
+        f'<span style="left:calc((100% - var(--head)) * {c["start"] / total:.4f})">Δ{c["travel"]}</span>'
+        for c in week["chords"][1:]
     )
+    body = f"""<main id="main">
+<header class="top"><p class="mono"><a href="../index.html">datum</a><span>{dates(week)}</span>
+<span>{esc(week["key"])}, {week["bars"]} bars</span></p>
+<h1><span class="soft">§{n}</span> {esc(week["title"])}</h1></header>
+<div class="stage" data-field="{n}"><canvas class="field" aria-hidden="true"></canvas>{voices(week)}
+<i class="stage__now" hidden></i></div>
+<div class="travel mono" aria-hidden="true">{travel}</div>
+<form class="player mono" id="player" hidden>
+<button type="button" id="play">play</button>
+<label>♩ <input type="range" id="tempo" min="{low}" max="{high}" value="{low}" step="2"><output for="tempo">{low}</output></label>
+<label><input type="checkbox" id="bass" checked><span>bass</span></label>
+<label><input type="checkbox" id="click"><span>click</span></label>
+</form>
+<div class="scroll score"><img src="../scores/{n:02d}.svg?v={V}" alt="Score of {esc(" ".join(c["symbol"] for c in week["chords"]))}"></div>
+{cards}
+<div class="text">
+<p class="proposition"><b>Proposition {n}.</b> <em>{esc(week["idea"])}</em></p>
+<p><em>Proof.</em> {proof}</p>
+{mathml(week)}
+<h2>Exercises.</h2><ol class="exercises">{exercises}</ol>
+<p class="mono soft">{esc(week["feel"].lower())}, ♩ {low} → {high}</p>
+<div class="pair"><section><h2>Corollaries.</h2><ul>{tunes}</ul></section>
+<section><h2>References.</h2><ul>{listen}</ul>
+<p class="mono"><a href="{esc(week["link"])}">open in polyphony</a></p></section></div>
+</div>
+</main>
+<nav class="status" aria-label="Weeks"><span class="status__weeks">{windows}</span>
+<span class="status__keys">{ends}</span></nav>"""
+    payload = json.dumps({"meter": week["meter"], "chords": data}, separators=(",", ":"))
     return shell(
-        f"Week {n:02d}: {week['title']} · Datum 2027",
+        f"§{n} {week['title']}, Datum 2027",
         body,
         path=f"weeks/{n}.html",
         here="../",
-        issue=issue_of(week),
+        issue=issue,
         description=week["idea"],
-        script=script,
+        music=f'<script type="application/json" id="music">{payload}</script>\n',
     )
 
 
 def main() -> None:
-    (PUBLIC / "weeks").mkdir(parents=True)
-    (PUBLIC / "scores").mkdir()
-    (PUBLIC / "fonts").mkdir()
+    for name in ("weeks", "scores", "fonts"):
+        (PUBLIC / name).mkdir(parents=True, exist_ok=True)
     (PUBLIC / "index.html").write_text(index())
     for week in WEEKS:
         (PUBLIC / "weeks" / f"{week['n']}.html").write_text(week_page(week))

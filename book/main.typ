@@ -1,138 +1,142 @@
 // The book: four issues of 32 pages. The page numbers start again in each issue, because each one is a booklet.
 
 #import "theme.typ": *
-#import "week.typ": circle-of-fifths, dates, spread, width
+#import "week.typ": circle-of-fifths, dates, spread, tick
 
 #let issues = toml("issues.toml").issue
 #let weeks = json("/build/weeks.json").map(w => (
   w + (issue: calc.quo(w.n - 1, 13) + 1)
 ))
 #let site = "datum.0xbf.ch"
+// The week whose voices are on the cover of each issue
+#let on-cover = (7, 21, 34, 49)
 
 #set document(
-  title: "Datum 2027: a jazz piano practice book",
+  title: "Datum 2027, a year of jazz piano",
   author: "Basil Feitknecht",
 )
 #set page(width: page-width, height: page-height, margin: 0pt, fill: paper)
-#set text(font: sans, size: 8.6pt, fill: ink, lang: "en")
-#set par(leading: 0.55em, spacing: 0.9em)
+#set text(font: serif, size: 10pt, fill: ink, lang: "en")
+#set par(leading: 0.6em, spacing: 0.9em)
+// The signs are narrow and touch the next number.
+#show regex("[♭♯]"): it => it + h(0.07em)
+#show math.equation: set text(font: "STIX Two Math")
+#show raw: set text(font: "CommitMono", size: 1.25em)
+
+#let title(body) = block(below: 7mm, text(size: 27pt, body))
 
 #let cover(number, issue, own) = page(fill: rgb(issue.ink), {
-  // All 13 weeks of the issue, one line for each.
-  let row = 9.2mm
-  place(top, dy: 66mm, stack(
-    spacing: 1.2mm,
-    ..own.map(week => box(width: 100%, height: row, voices(
-      week.chords,
-      page-width,
-      row,
-    ))),
-  ))
-  place(top + left, dx: margin, dy: margin, fill-width("DATUM", width, 60mm))
-  place(top + left, dx: margin, dy: 45mm, box(width: width, {
-    wide(17pt, upper(issue.name))
-    h(1fr)
-    wide(17pt, "2027")
-    linebreak()
-    narrow(11pt, issue.deck)
-    h(1fr)
-    narrow(11pt)[Weeks #own.first().n–#own.last().n]
-  }))
-  place(bottom + right, dx: 4mm, dy: 14mm, box(
-    fill: ink,
-    width: 62mm,
-    height: 74mm,
-    clip: true,
-    place(
-      center + horizon,
-      dy: -5mm,
-      wide(200pt, str(number), fill: rgb(issue.ink)),
-    ),
-  ))
+  let ground = rgb(issue.ink)
+  place(field(page-width, page-height, number * 13))
+  let week = weeks.at(on-cover.at(number - 1) - 1)
+  place(dy: 92mm, voices(week.chords, page-width, 88mm, ground, limit: 5.4mm))
+  place(dx: margin, dy: 14mm, box(width: 100mm, window(
+    "issue " + str(number) + " of 4",
+    fill: ground,
+    {
+      text(size: 58pt, top-edge: "ascender")[Datum]
+      v(-3mm)
+      text(size: 15pt, emph(issue.name))
+      v(1mm)
+      mono(size: 7.4pt)[#lower(issue.deck)]
+      h(1fr)
+      mono(size: 7.4pt)[weeks #own.first().n to #own.last().n, 2027]
+    },
+  )))
 })
 
-#let section-line(name) = block(
-  below: 3mm,
-  width: 100%,
-  stroke: (top: heavy + ink),
-  inset: (top: 1.4mm),
-  label(name),
-)
-
 #let rules-page(issue) = page(margin: margin, {
-  fill-width("FOUR RULES", width, 20mm)
-  v(5mm)
-  for (i, (head, body)) in issue.rules.enumerate() {
-    block(
-      width: 100%,
-      stroke: (top: heavy + ink),
-      inset: (top: 3mm, bottom: 5mm),
-      grid(
-        columns: (18mm, 1fr),
-        wide(34pt, str(i + 1), fill: ink),
-        {
-          wide(11pt, upper(head))
-          v(-1mm)
-          text(size: 9.4pt, body)
-        },
-      ),
-    )
+  title[Axioms]
+  set text(size: 10.6pt)
+  for (i, (name, body)) in issue.rules.enumerate() {
+    block(below: 5mm)[#head[Axiom #(i + 1) #text(weight: 400)[(#name)]] #emph(
+        body,
+      )]
   }
   v(1fr)
-  block(fill: rgb(issue.ink), width: 100%, inset: 5mm, {
-    label[The goal]
-    v(-1mm)
-    text(weight: 600, size: 10.4pt, issue.goal)
+  block[#head[Theorem] #issue.goal \ #emph[Proof.] Left to the reader, 20 minutes a day.]
+  v(1fr)
+  window("practise --daily", fill: paper, {
+    grid(
+      columns: (14mm, 1fr),
+      row-gutter: 2.4mm,
+      ..(
+        ("5 min", "play the shapes on the left page, slowly, without pedal"),
+        ("5 min", "do one exercise"),
+        ("5 min", "move the week to a new key and tick it"),
+        ("5 min", "improvise, or play one of the corollaries"),
+      )
+        .flatten()
+        .map(t => mono(size: 7pt, t)),
+    )
   })
   v(1fr)
-  section-line[One week, 20 minutes a day]
+  head[Notation]
+  set text(size: 9.6pt)
+  v(1mm)
+  let accent = rgb(issue.ink)
+  let sign(body) = box(width: 14mm, height: 3.4mm, align(left + horizon, body))
+  let key(mark) = box(
+    width: 3mm,
+    height: 3mm,
+    fill: accent,
+    stroke: 0.4pt + ink,
+    align(center + horizon, mark),
+  )
   grid(
-    columns: (1fr,) * 4,
-    column-gutter: 4mm,
-    ..(
-      ("5 min", "The shapes, left page. Slow, no pedal."),
-      ("5 min", "The practice list, one line each day."),
-      ("5 min", "One new key. Tick it off."),
-      ("5 min", "Improvise, or play a tune from the list."),
-    ).map(((time, what)) => {
-      narrow(12pt, time)
-      linebreak()
-      text(size: 7.8pt, what)
-    })
+    columns: (14mm, 1fr),
+    row-gutter: 2.2mm,
+    align: horizon,
+    sign(mono(size: 7pt)[Δ5]),
+    [The hands travel five half steps to this chord. Small numbers are easy to play.],
+
+    sign(box(width: 11mm, height: 1.6mm, fill: ink)),
+    [A voice of the left hand. White ones are for the right hand.],
+
+    sign(mono(size: 7pt, weight: 700)[z z]),
+    [This voice never moves, so it sleeps. Keep the finger down.],
+
+    sign({
+      key(none)
+      h(1mm)
+      key(circle(radius: 0.8mm, fill: ink))
+    }),
+    [Keys for the left hand and for the right hand.],
   )
 })
 
 #let contents-page(issue, own) = page(margin: margin, {
-  fill-width("13 WEEKS", width, 20mm)
-  v(5mm)
-  set text(size: 8.4pt)
+  title[Contents]
+  let accent = rgb(issue.ink)
   block(height: 1fr, table(
-    columns: (13mm, 1fr, auto, auto),
+    columns: (9mm, 1fr, 30mm, auto),
     rows: (1fr,) * 13,
-    align: (left + horizon, left + horizon, left + horizon, right + horizon),
-    inset: (x: 0pt, y: 0pt),
-    stroke: (x, y) => (top: (if y == 0 { heavy } else { hair }) + ink),
+    align: horizon,
+    inset: 0pt,
+    stroke: none,
     ..own
       .map(week => (
-        box(fill: rgb(issue.ink), width: 10mm, height: 7mm, align(
-          center + horizon,
-          wide(11pt, pad2(week.n)),
+        text(fill: soft)[§#week.n],
+        text(size: 12pt, week.title),
+        box(fill: accent, inset: (y: 1mm), voices(
+          week.chords,
+          26mm,
+          6mm,
+          accent,
+          eyes: false,
         )),
-        narrow(13pt, week.title),
-        pad(right: 5mm, label(week.key)),
-        label(dates(week).replace(regex(" 20\d\d$"), "")),
+        align(right, mono[#week.key \ #text(
+            fill: soft,
+            dates(week).replace(regex(" 20\d\d$"), ""),
+          )]),
       ))
       .flatten(),
   ))
 })
 
 #let tunes-page(issue, own) = page(margin: margin, {
-  fill-width("REPERTOIRE", width, 20mm)
-  v(4mm)
-  text(
-    size: 9.4pt,
-    weight: 600,
-  )[Tick a tune when you can play it from memory, in time, for another person. Three tunes in a quarter are a success.]
+  title[Corollaries]
+  emph[Tick a tune when you can play it from memory, in time, for another person. Three tunes in a quarter are enough.]
   v(3mm)
   let names = own
     .map(w => w.tunes)
@@ -140,25 +144,14 @@
     // The name without the place in the tune
     .map(t => t
       .split(
-        regex(
-          ", (the|bars|in [A-G]|in three|as a |every|in week|solo|on [A-G])",
-        ),
+        regex(", (the|bars|in [A-G]|in three|as a |with|every|solo|on [A-G])"),
       )
       .first())
     .filter(t => not t.starts-with(regex("Any|All of them")))
     .dedup()
-  let line(name) = block(
-    width: 100%,
-    above: 0pt,
-    below: 0pt,
-    stroke: (top: hair + ink),
-    inset: (y: 1.9mm),
-    {
-      box(width: 3mm, height: 3mm, stroke: 1pt + ink, baseline: 15%)
-      h(2mm)
-      text(weight: 600, size: 8.2pt, name)
-    },
-  )
+  let line(name) = block(above: 0pt, below: 3.4mm)[#mono(size: 8pt, tick) #h(
+      1mm,
+    ) #name]
   let half = calc.ceil(names.len() / 2)
   grid(
     columns: (1fr, 1fr),
@@ -166,41 +159,32 @@
     ..names.chunks(half).map(part => part.map(line).join()),
   )
   v(1fr)
-  section-line[My own tunes]
-  for _ in range(5) {
-    block(height: 8mm, width: 100%, spacing: 0pt, stroke: (bottom: hair + ink))
-  }
+  window("tunes.txt", for _ in range(5) {
+    block(height: 8mm, width: 100%, spacing: 0pt, stroke: (
+      bottom: (paint: soft, thickness: hair, dash: "dotted"),
+    ))
+  })
 })
 
 #let keys-page(issue, own) = page(margin: margin, {
-  fill-width("12 KEYS", width, 20mm)
-  v(4mm)
-  text(
-    size: 9.4pt,
-    weight: 600,
-  )[One new key each day, down the circle of fifths. The black square is the key of the week. Fill the others.]
+  title[The group $ZZ slash 12 ZZ$]
+  emph[Twelve keys, and each one is a fifth from the next. The week starts on the filled square. Add one key each day.]
   v(3mm)
   block(height: 1fr, table(
-    columns: (12mm,) + (1fr,) * 12,
+    columns: (9mm,) + (1fr,) * 12,
     rows: (7mm,) + (1fr,) * 13,
     align: center + horizon,
     inset: 0pt,
-    stroke: hair + ink,
+    stroke: (x, y) => if x > 0 and y > 0 { hair + ink },
     [],
-    ..circle-of-fifths.map(k => narrow(10pt, k)),
+    ..circle-of-fifths.map(k => mono(size: 7.4pt, k)),
     ..own
       .map(week => {
         let home = week.key.split(" ").first()
-        let names = (
-          (home,)
-            + (("G♭", "F♯"), ("D♭", "C♯"), ("A♭", "G♯"))
-              .filter(p => home in p)
-              .flatten()
-        )
         (
-          table.cell(fill: rgb(issue.ink), wide(9pt, pad2(week.n))),
-          ..circle-of-fifths.map(k => if k in names {
-            table.cell(fill: ink, [])
+          align(left, text(fill: soft)[§#week.n]),
+          ..circle-of-fifths.map(k => if k == home {
+            table.cell(fill: rgb(issue.ink), mono(weight: 700)[0])
           } else {
             []
           }),
@@ -210,20 +194,29 @@
   ))
 })
 
-#let back-cover(number, issue) = page(fill: ink, {
-  set text(fill: paper)
-  place(top + left, dx: margin, dy: margin, box(width: width, {
-    label(if number
-      < 4 [Next: issue #(number + 1), #issues.at(number).name] else [The end. Play for someone.])
-  }))
-  place(horizon + left, dx: -6mm, wide(330pt, str(number), fill: rgb(
-    issue.ink,
+#let back-cover(number, issue) = page(fill: rgb(issue.ink), {
+  let ground = rgb(issue.ink)
+  place(field(page-width, page-height, number * 13 + 5))
+  // One voice of the issue has gone to sleep.
+  let note = (midi: 60, hand: "left")
+  place(dy: 120mm, voices(
+    ((start: 0, beats: 1, notes: (note,)),),
+    92mm,
+    6mm,
+    ground,
+    limit: 5.4mm,
+  ))
+  place(bottom, dx: margin, dy: -14mm, box(width: 74mm, window(
+    site,
+    fill: ground,
+    mono(size: 7.4pt, {
+      if (
+        number < 4
+      ) [next, issue #(number + 1), #lower(issues.at(number).name)] else [the end, now play for someone]
+      linebreak()
+      [\$ exit]
+    }),
   )))
-  place(bottom + left, dx: margin, dy: -margin, box(width: width, {
-    fill-width("DATUM", 60mm, 20mm, fill: paper)
-    h(1fr)
-    link("https://" + site, label(size: 7pt, site))
-  }))
 })
 
 #for (i, issue) in issues.enumerate() {

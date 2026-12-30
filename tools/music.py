@@ -13,6 +13,7 @@ import sys
 import tomllib
 import zlib
 from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -146,7 +147,7 @@ def check_numeral(numeral: str, symbol: str, key: str) -> list[str]:
 def read_week(week: dict, number: int) -> tuple[dict, list[str]]:
     problems = []
     meter = week.get("meter", 4)
-    chords = []
+    chords: list[dict] = []
     position = 0
     for line in week.pop("chords").strip().splitlines():
         cells = [cell.strip() for cell in line.split("|")]
@@ -181,18 +182,26 @@ def read_week(week: dict, number: int) -> tuple[dict, list[str]]:
             }
         )
         position += beats
+    for before, after in pairwise(chords):
+        # How far the hands travel, in half steps, voice by voice from the bottom
+        pairs = zip(before["notes"], after["notes"], strict=False)
+        after["travel"] = sum(abs(a["midi"] - b["midi"]) for a, b in pairs)
     if position % meter:
         problems.append(f"week {number}: the last bar is not full")
 
+    prose = [week["title"], week["idea"], week["feel"], *week["moves"], *week["practice"], *week["tunes"]]
+    problems += [f"week {number}: no colons in the text, {text!r}" for text in prose if ":" in text]
+
     monday = FIRST_MONDAY + timedelta(weeks=number - 1)
     tracks = [dict(zip(("artist", "title"), line.split(": ", 1), strict=True)) for line in week["listen"]]
-    playlist = {"name": f"Datum {number:02d}: {week['title']}", "tracks": tracks}
+    playlist = {"name": f"Datum {number}, {week['title']}", "tracks": tracks}
     return week | {
         "n": number,
         "key": pretty(week["key"]) + ("" if "minor" in week["key"] else " major"),
         "meter": meter,
         "chords": chords,
         "bars": position // meter,
+        "travel": sum(c.get("travel", 0) for c in chords),
         "days": [(monday + timedelta(days=day)).isoformat() for day in range(7)],
         "listen": tracks,
         "link": share_link(playlist),
@@ -219,6 +228,11 @@ def lily_note(name: str) -> str:
     return name[0].lower() + sign + ("'" * octave if octave > 0 else "," * -octave)
 
 
+def spaced(text: str) -> str:
+    """A thin space after each accidental. The signs are narrow and touch the next number."""
+    return re.sub(r"([♭♯])(?=.)", "\\1\u2009", text)
+
+
 def lily_staff(week: dict, hand: str, *, symbols: bool, numerals: bool) -> str:
     meter = week["meter"]
     per_line = 8 if len(week["chords"]) <= week["bars"] / 2 and week["bars"] >= 8 else 4
@@ -229,9 +243,9 @@ def lily_staff(week: dict, hand: str, *, symbols: bool, numerals: bool) -> str:
         notes = " ".join(lily_note(n["name"]) for n in chord["notes"] if n["hand"] == hand)
         marks = ""
         if symbols:
-            marks += rf'^\markup \symbol "{chord["symbol"]}"'
+            marks += rf'^\markup \symbol "{spaced(chord["symbol"])}"'
         if numerals:
-            marks += rf'_\markup \numeral "{chord["numeral"]}"'
+            marks += rf'_\markup \numeral "{spaced(chord["numeral"])}"'
         at, left = chord["start"], chord["beats"]
         while left:
             take = min(left, meter - at % meter)
@@ -261,10 +275,10 @@ def lily_score(week: dict) -> str:
 \language "english"
 #(define-markup-command (symbol layout props text) (string?)
   (interpret-markup layout props
-    #{{ \markup \override #'(font-name . "Archivo Condensed,JetBrains Mono Ultra-Bold") \abs-fontsize #9.5 #text #}}))
+    #{{ \markup \override #'(font-name . "STIX Two Text,STIX Two Math Semi-Bold") \abs-fontsize #10 #text #}}))
 #(define-markup-command (numeral layout props text) (string?)
   (interpret-markup layout props
-    #{{ \markup \override #'(font-name . "JetBrains Mono") \abs-fontsize #5.6 #text #}}))
+    #{{ \markup \override #'(font-name . "CommitMono,STIX Two Text") \abs-fontsize #5.6 #text #}}))
 #(set-global-staff-size 14)
 \paper {{
   page-breaking = #ly:one-page-breaking

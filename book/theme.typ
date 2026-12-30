@@ -1,87 +1,109 @@
-// The design tokens and the shapes that all pages share. web/styles.css has the same values.
+// The design tokens and the shapes that all pages share. web/styles.css has the same tokens.
 //
-// White paper, black ink, and one cold loud colour for each issue. No grey, no texture, no round corners.
+// Three voices that do not agree: a mathematics textbook (STIX Two), a terminal (Commit Mono), and the animals
+// that live in the chords.
 
-#let ink = rgb("#050608")
+#let ink = rgb("#101114")
+#let soft = rgb("#6A6E78")
 #let paper = white
-#let heavy = 1.6pt
 #let hair = 0.5pt
 
-#let margin = 10mm
+#let margin = 11mm
 #let page-width = 148mm
 #let page-height = 210mm
+#let width = page-width - 2 * margin
 
-// Archivo has three cuts here: 400 and 600 are normal, 800 is condensed, 900 is wide.
-// JetBrains Mono supplies ♭ ♯ and the other signs that Archivo does not have.
-#let sans = ("Archivo", "JetBrains Mono")
-#let mono = "JetBrains Mono"
-
-#let wide(size, body, ..args) = text(
-  font: sans,
-  weight: 900,
+#let serif = ("STIX Two Text", "STIX Two Math", "CommitMono")
+#let mono(body, size: 6.4pt, ..args) = text(
+  font: ("CommitMono", "STIX Two Text"),
   size: size,
   ..args,
   body,
 )
-#let narrow(size, body, ..args) = text(
-  font: sans,
-  weight: 800,
-  size: size,
-  ..args,
-  body,
-)
-#let label(body, ..args) = text(
-  font: mono,
-  weight: 700,
-  size: 6.2pt,
-  tracking: 0.3pt,
-  ..args,
-  upper(body),
-)
-
-#let pad2(n) = if n < 10 { "0" + str(n) } else { str(n) }
 
 #let read-date(iso) = {
   let (year, month, day) = iso.split("-").map(int)
   datetime(year: year, month: month, day: day)
 }
 
-/// Set a headline as large as the width and the height allow.
-#let fill-width(body, width, height, ..args) = context {
-  set text(top-edge: "cap-height", bottom-edge: "baseline")
-  let size = 100pt
-  let natural = measure(wide(size, body, ..args))
-  let scale = calc.min(width / natural.width, height / natural.height)
-  wide(size * scale, body, ..args)
+/// Waves from three points, drawn with the characters of a terminal. The seed moves the points.
+#let field(width, height, seed) = {
+  let (cell, line) = (1.32mm, 2.3mm)
+  let columns = calc.ceil(width / cell)
+  let rows = calc.ceil(height / line)
+  let marks = (" ", " ", " ", ".", "·", ":", "+", "×", "#")
+  let points = range(3).map(i => (
+    columns * calc.rem(seed * (37 + 11 * i) + 53 * i, 100) / 100,
+    rows * calc.rem(seed * (59 + 7 * i) + 31 * i, 100) / 100 * 1.74,
+    5 + calc.rem(seed + 2 * i, 4),
+  ))
+  let art = range(rows)
+    .map(row => range(columns)
+      .map(column => {
+        let sum = 0
+        for (px, py, size) in points {
+          sum += calc.sin(
+            calc.sqrt(calc.pow(column - px, 2) + calc.pow(row * 1.74 - py, 2))
+              / size,
+          )
+        }
+        marks.at(calc.min(
+          calc.floor((sum + 3) / 6 * marks.len()),
+          marks.len() - 1,
+        ))
+      })
+      .join())
+    .join("\n")
+  box(width: width, height: height, clip: true, {
+    set par(leading: 0pt, spacing: 0pt)
+    set text(top-edge: 0.7 * line, bottom-edge: -0.3 * line)
+    place(text(
+      font: "CommitMono",
+      size: cell / 0.6,
+      fill: ink.transparentize(45%),
+      raw(art),
+    ))
+  })
 }
 
-/// The voices of a progression: time goes right, pitch goes up. Black is the left hand, white is the right hand.
-#let voices(chords, width, height, left: ink, right: paper) = {
+#let line-eye(r, colour) = curve(
+  stroke: (paint: colour, thickness: 0.8pt, cap: "round"),
+  curve.move((0pt, 0pt)),
+  curve.quad((r * 0.5, r * 0.6), (r, 0pt)),
+)
+
+/// The voices of a progression. Time goes right, pitch goes up. Black is the left hand, white is the right hand.
+///
+/// Each voice is an animal. One that never moves is asleep.
+#let voices(chords, width, height, ground, eyes: true, limit: 4.2mm) = {
   let total = chords.map(c => c.beats).sum()
   let midi = chords.map(c => c.notes.map(n => n.midi)).flatten()
   let (low, high) = (calc.min(..midi), calc.max(..midi))
   let step = height / (high - low + 1)
-  let thick = calc.min(step * 0.92, 4.2mm)
-  let x(beat) = width * beat / total
+  let thick = calc.min(step * 0.92, limit)
+  let length = if eyes { width - 13mm } else { width }
+  let x(beat) = length * beat / total
   let y(note) = (high - note) * step + (step - thick) / 2
-  let slant = calc.min(width / total * 0.7, 5mm)
+  let slant = calc.min(length / total * 0.7, 5mm)
   let most = calc.max(..chords.map(c => c.notes.len()))
+  let line = if eyes { 0.7pt } else { 0.35pt }
   box(width: width, height: height, for voice in range(most) {
     // One shape for each run of chords that have this voice in the same hand. Voices are counted from the bottom.
-    let (top, bottom, hand) = ((), (), none)
+    let (top, bottom) = ((), ())
+    let own = chords.map(c => c.notes.at(voice, default: none))
+    let asleep = own.all(n => n != none and n.midi == own.first().midi)
     for (i, chord) in chords.enumerate() {
-      let note = chord.notes.at(voice, default: none)
+      let note = own.at(i)
       if note == none { continue }
-      let next = chords
-        .at(i + 1, default: (notes: ()))
-        .notes
-        .at(voice, default: none)
+      let next = own.at(i + 1, default: none)
       let (from, to, at) = (
         x(chord.start),
         x(chord.start + chord.beats),
         y(note.midi),
       )
       let end = if next == none { to } else { to - slant }
+      // The tail starts outside the page.
+      if i == 0 { from = -2mm }
       top += ((from, at), (end, at))
       bottom += ((from, at + thick), (end, at + thick))
       if next == none or next.hand != note.hand {
@@ -89,11 +111,63 @@
           top.push((to, y(next.midi)))
           bottom.push((to, y(next.midi) + thick))
         }
+        let dark = note.hand == "left"
+        let skin = if dark { ink } else { paper }
+        // The ground colour around a voice keeps the field away from it.
+        place(polygon(stroke: 3pt + ground, ..top, ..bottom.rev()))
         place(polygon(
-          fill: if note.hand == "left" { left } else { right },
+          fill: skin,
+          stroke: if dark { none } else { line + ink },
           ..top,
           ..bottom.rev(),
         ))
+        if eyes and i + 1 == chords.len() {
+          let r = calc.max(thick * 0.72, 1.15mm)
+          let (hx, hy) = (to + r * 0.55, at + thick / 2)
+          place(dx: hx - r * 1.5, dy: hy - r, ellipse(
+            width: r * 3,
+            height: r * 2,
+            fill: skin,
+            stroke: if dark { none } else { line + ink },
+          ))
+          if not dark {
+            place(dx: to - r * 1.4, dy: at + line / 2, rect(
+              width: r * 1.4,
+              height: thick - line,
+              fill: skin,
+            ))
+          }
+          if asleep {
+            place(dx: hx + r * 0.1, dy: hy - r * 0.1, line-eye(r, if dark {
+              paper
+            } else {
+              ink
+            }))
+            place(dx: hx + r * 1.9, dy: hy - r * 2.1, mono(
+              size: 6pt,
+              weight: 700,
+            )[z])
+            place(dx: hx + r * 2.6, dy: hy - r * 3.1, mono(
+              size: 4.6pt,
+              weight: 700,
+            )[z])
+          } else {
+            let e = r * 0.52
+            place(dx: hx + r * 0.1, dy: hy - e - r * 0.1, circle(
+              radius: e,
+              fill: paper,
+              stroke: 0.5pt + ink,
+            ))
+            // Each one looks somewhere else.
+            let turn = 70deg * voice + 25deg * chords.len()
+            let p = e * 0.5
+            place(
+              dx: hx + r * 0.1 + e - p + calc.cos(turn) * p * 0.8,
+              dy: hy - r * 0.1 - p + calc.sin(turn) * p * 0.8,
+              circle(radius: p, fill: ink),
+            )
+          }
+        }
         (top, bottom) = ((), ())
       }
     }
@@ -136,3 +210,37 @@
     }
   })
 }
+
+/// The line at the foot of a page, like the status line of a terminal multiplexer.
+#let status(left, right) = block(
+  width: 100%,
+  height: 100%,
+  fill: ink,
+  inset: (x: margin),
+  align(horizon, {
+    set text(fill: paper)
+    mono(left)
+    h(1fr)
+    mono(right)
+  }),
+)
+
+/// A name in a heading of mathematics: Axiom 1, Proof, Exercises.
+#let head(body) = text(weight: 600, body + [.])
+
+/// A window of a terminal.
+#let window(name, body, fill: paper, ..args) = block(
+  width: 100%,
+  stroke: hair + ink,
+  fill: fill,
+  inset: 3mm,
+  ..args,
+  {
+    place(top + left, dy: -3mm - 2.4pt, box(fill: fill, inset: (x: 1mm), mono(
+      name,
+      top-edge: "x-height",
+      bottom-edge: "baseline",
+    )))
+    body
+  },
+)

@@ -35,8 +35,13 @@ def booklet(issue: int) -> None:
 
 
 def main() -> None:
-    shutil.rmtree(BUILD, ignore_errors=True)
-    BUILD.mkdir()
+    # build/public/ stays, because `just serve` shows it during the build. The new files replace the old ones.
+    BUILD.mkdir(exist_ok=True)
+    for path in BUILD.iterdir():
+        if path.is_file():
+            path.unlink()
+        elif path.name != "public":
+            shutil.rmtree(path)
     subprocess.run([sys.executable, ROOT / "tools" / "music.py"], check=True)
     typst("book/main.typ", "build/datum.pdf")
     with ThreadPoolExecutor() as pool:
