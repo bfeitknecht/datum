@@ -6,6 +6,7 @@ build/datum-1.pdf … datum-4.pdf   the booklets: A4 sheets to print, fold and s
 build/public/                     the web edition: static files, ready to serve
 """
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
+PUBLIC = BUILD / "public"
 ISSUES = 4
 
 
@@ -26,12 +28,31 @@ def typst(*args: str) -> None:
     result = subprocess.run(
         ["typst", "compile", *options, *args], cwd=ROOT, env=env, capture_output=True, text=True, check=False
     )
-    if result.returncode or "warning:" in result.stderr:
+    # Typst warns that its web target is new. That is not about this source.
+    lines = [line for line in result.stderr.splitlines() if "bundle export is experimental" not in line]
+    if result.returncode or any("warning:" in line for line in lines):
         sys.exit(f"build: typst {args[-1]} failed\n{result.stderr}")
 
 
 def booklet(issue: int) -> None:
     typst("--input", f"issue={issue}", "book/booklet.typ", f"build/datum-{issue}.pdf")
+
+
+def web() -> None:
+    """The pages come from web/site.typ, with thyme. The other files are copies."""
+    stamp = hashlib.sha256((BUILD / "datum.pdf").read_bytes()).hexdigest()[:10]
+    bundle = ("--features", "html,bundle", "--format", "bundle")
+    typst(*bundle, "--input", f"stamp={stamp}", "web/site.typ", "build/public")
+    for name in ("scores", "fonts"):
+        (PUBLIC / name).mkdir(exist_ok=True)
+    for path in BUILD.glob("*.pdf"):
+        shutil.copy(path, PUBLIC)
+    for number, path in enumerate(sorted(BUILD.glob("cover-*.png")), 1):
+        shutil.copy(path, PUBLIC / f"cover-{number}.png")
+    for path in (BUILD / "scores").glob("*.svg"):
+        shutil.copy(path, PUBLIC / "scores")
+    for path in (ROOT / "assets" / "fonts").glob("*.woff2"):
+        shutil.copy(path, PUBLIC / "fonts")
 
 
 def main() -> None:
@@ -48,7 +69,7 @@ def main() -> None:
         list(pool.map(booklet, range(1, ISSUES + 1)))
     # The pictures of the covers, for the web edition
     typst("--pages", "1,33,65,97", "--ppi", "110", "book/main.typ", "build/cover-{0p}.png")
-    subprocess.run([sys.executable, ROOT / "tools" / "site.py"], check=True)
+    web()
     print("build: build/datum.pdf, four booklets, and the web edition in build/public/")
 
 

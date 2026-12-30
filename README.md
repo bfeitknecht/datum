@@ -3,8 +3,9 @@
 A year of jazz piano for 2027. Fifty-two weeks, one progression a week, written out for the hands: score, keyboards,
 voice leading, practice, tunes and records. For a player who knows the theory and wants it in the fingers.
 
-Each week is a poster of its own voice leading. Time goes right and pitch goes up, the left hand is black and the right
-hand has a colour. The typeface is Instrument Sans.
+Each week is a poster. The number of the week is a big shape, and the voices of the hands go across it. Time goes right
+and pitch goes up. Black is the left hand, white is the right hand. A voice is thick where it stays and thin where it
+jumps. The typeface is STIX Two.
 
 | Issue         | Weeks    | What you learn                                             |
 | ------------- | -------- | ---------------------------------------------------------- |
@@ -13,7 +14,7 @@ hand has a colour. The typeface is Instrument Sans.
 | 3. Colour     | 27 to 39 | Altered and symmetrical sounds, modal tunes, Giant Steps   |
 | 4. Repertoire | 40 to 52 | Tunes to play for people, from All Blues to a Silent Night |
 
-The web edition is for <https://datum.0xbf.ch>. It plays each progression. The arrow keys change the week, the space bar plays.
+The web edition is for <https://datum.0xbf.ch>. It is built with [thyme](https://github.com/bfeitknecht/thyme). It plays each progression. The arrow keys change the week, the space bar plays.
 
 ## Print
 
@@ -41,12 +42,13 @@ just generate   # download the pinned fonts again
 
 ```text
 book/weeks.toml       the 52 weeks: chords, voicings, text, tunes, records
-book/issues.toml      the four issues: name, colour, rules, goal
-book/*.typ            the print design; booklet.typ puts the pages on A4 sheets
+book/issues.toml      the colours of the posters, and the four issues: name, rules, goal
+book/theme.typ        the shapes of the book and the web edition: poster, voices, keyboard
+book/*.typ            the pages; booklet.typ puts them on A4 sheets
 tools/music.py        checks the music, writes the scores (LilyPond) and the record links
-tools/site.py         the web edition
 tools/build.py        runs all of this
-web/                  styles and the player
+web/site.typ          the web edition, with thyme
+web/                  its styles and the player
 ```
 
 ## Edit a week

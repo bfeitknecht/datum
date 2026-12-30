@@ -1,28 +1,33 @@
-/* A wall of posters. One typeface, two weights, flat colour, four columns.
-   The same tokens as book/theme.typ. The colours come from book/issues.toml. */
+/* A wall of posters. One typeface, flat colour, four columns.
+   The posters come from book/theme.typ, the colours from book/issues.toml. */
 
 @font-face {
-  font-family: "Instrument Sans";
-  font-weight: 400;
+  font-family: "STIX Two Text";
   font-display: swap;
-  src: url("fonts/InstrumentSans-Regular.woff2") format("woff2");
+  src: url("fonts/STIXTwoText-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Instrument Sans";
-  font-weight: 600;
+  font-family: "STIX Two Text";
+  font-style: italic;
   font-display: swap;
-  src: url("fonts/InstrumentSans-SemiBold.woff2") format("woff2");
+  src: url("fonts/STIXTwoText-Italic.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Datum Signs";
+  font-family: "STIX Two Text";
+  font-weight: 700;
   font-display: swap;
-  src: url("fonts/DatumSigns-Regular.woff2") format("woff2");
+  src: url("fonts/STIXTwoText-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "STIX Two Math";
+  font-display: swap;
+  src: url("fonts/STIXTwoMath-Regular.woff2") format("woff2");
 }
 
 :root {
   --ink: #111;
   --paper: #fff;
-  --margin: clamp(1rem, 2.4vw, 2.5rem);
+  --margin: clamp(1.1rem, 2.6vw, 2.8rem);
   --gutter: clamp(0.8rem, 1.4vw, 1.5rem);
 }
 
@@ -37,14 +42,14 @@ body {
   background: var(--paper);
   color: var(--ink);
   font:
-    400 1.0625rem/1.4 "Instrument Sans",
-    "Datum Signs",
-    sans-serif;
+    400 1.2rem/1.4 "STIX Two Text",
+    "STIX Two Math",
+    serif;
 }
 a {
   color: inherit;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-underline-offset: 0.18em;
 }
 a:hover {
   text-decoration-thickness: 2px;
@@ -58,88 +63,67 @@ a:hover {
 }
 h1,
 h2,
-b {
-  font-weight: 600;
-}
-h1,
-.issue h2,
-.print h2,
 .card b,
 .around b {
-  letter-spacing: -0.035em;
+  font-weight: 400;
+  letter-spacing: -0.02em;
   line-height: 1.02;
 }
 small {
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
-.skip {
-  position: absolute;
-  left: -999px;
-}
-.skip:focus {
-  left: 0;
-  z-index: 9;
-  padding: 1rem;
-  background: var(--paper);
+/* Typst writes the size of the page into each picture. */
+svg {
+  display: block;
+  width: 100% !important;
+  height: auto !important;
 }
 
-.voices {
-  display: block;
-  width: 100%;
-  fill: none;
-  stroke-miterlimit: 8;
-}
-.gap {
-  stroke: var(--ground);
-}
-.left {
-  stroke: var(--ink);
-}
-.right {
-  stroke: var(--right);
+[data-page="not-found"] {
+  padding: var(--margin);
+  font-size: 1.5rem;
 }
 
 /* ---------------------------------------------------------------- the start page */
 
 .hero {
-  display: flex;
-  flex-direction: column;
-  min-height: 100svh;
-  padding-bottom: var(--margin);
+  position: relative;
   overflow: hidden;
   background: var(--ground);
 }
-.hero h1 {
-  /* The word is as wide as the page. */
-  padding: var(--margin) var(--margin) 0;
-  font-size: calc((100vw - 2 * var(--margin)) / 2.98);
-  line-height: 0.86;
-  text-indent: -0.062em;
+.hero__tall {
+  display: none;
 }
 .hero__text {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.4rem var(--gutter);
-  padding: 1.5rem var(--margin) 3rem;
+  grid-template-columns: 3fr 1fr;
+  gap: 1.2vw var(--gutter);
+  align-content: start;
+  padding: var(--margin);
 }
-.hero__text p:nth-child(2) {
-  grid-column: span 2;
+.hero h1 {
+  grid-column: 1 / -1;
+  /* The word is as wide as the page. */
+  font-size: calc((100vw - 2 * var(--margin)) / 2.88);
+  line-height: 0.78;
 }
-.hero .voices {
-  margin-top: auto;
+.hero__line {
+  font-size: clamp(1.5rem, 2.6vw, 3rem);
+  font-style: italic;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
 }
 .issue {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 2fr 1.4fr 0.6fr;
   gap: 1rem var(--gutter);
   padding: clamp(3rem, 8vw, 7rem) var(--margin) 2rem;
 }
 .issue h2,
 .print h2 {
-  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
-}
-.issue h2 {
-  grid-column: span 2;
+  font-size: clamp(2.6rem, 6vw, 6rem);
 }
 .issue a {
   justify-self: start;
@@ -148,34 +132,25 @@ small {
 .wall {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(46%, 17rem), 1fr));
-  gap: 6px;
-  padding: 0 6px;
 }
 .card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1rem;
-  aspect-ratio: 5 / 7;
-  padding-bottom: 9%;
-  background: var(--ground);
+  position: relative;
   text-decoration: none;
 }
 .card b {
-  padding: 1rem 1rem 0;
-  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+  position: absolute;
+  inset: 5% 6% auto;
+  font-size: clamp(1.4rem, 2.3vw, 2.2rem);
 }
-/* The poster changes to its negative. */
-.card:hover,
+.card:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+}
 .card--now {
-  --ground: var(--ink);
-  --right: var(--paper);
-  background: var(--ink);
-  color: var(--paper);
-}
-.card:hover .left,
-.card--now .left {
-  stroke: var(--paper);
+  z-index: 1;
+  outline: 6px solid var(--ink);
+  outline-offset: -6px;
 }
 .print {
   padding: clamp(3rem, 8vw, 7rem) var(--margin) var(--margin);
@@ -185,7 +160,7 @@ small {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--gutter);
-  margin-top: 2rem;
+  margin-top: 1.6rem;
 }
 .covers img {
   display: block;
@@ -204,54 +179,69 @@ small {
   top: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.5rem;
   height: 100svh;
-  overflow: hidden;
   background: var(--ground);
 }
 .poster header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
   display: grid;
   grid-template-columns: 3fr 1fr;
   gap: var(--gutter);
-  padding: var(--margin) var(--margin) 0;
+  padding: var(--margin);
 }
 .poster h1 {
-  font-size: clamp(2.4rem, 4.6vw, 5rem);
+  font-size: clamp(2.7rem, 5.2vw, 6rem);
+}
+.poster header p {
+  font-style: italic;
+  line-height: 1.3;
 }
 .stage {
   position: relative;
-  flex: 0 1 40vw;
+  flex: 1;
   min-height: 0;
+  overflow: hidden;
 }
-.stage .voices {
-  height: 100%;
+.stage .art {
+  position: absolute;
+  inset: auto 0 0;
 }
 .playhead {
   position: absolute;
-  top: -1rem;
-  bottom: -1rem;
+  top: 0;
+  bottom: 0;
   left: calc(100% * var(--at, 0));
-  width: 4px;
-  background: var(--paper);
+  width: 3px;
+  background: var(--ink);
 }
 .player {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem 1.6rem;
+  gap: 0.6rem 1.8rem;
   align-items: center;
-  padding: 0 var(--margin) var(--margin);
-}
-.player button {
-  min-width: 6.4rem;
-  padding: 0.65rem 1.4rem;
-  border: 0;
-  border-radius: 0;
+  padding: 0.8rem var(--margin);
   background: var(--ink);
   color: var(--paper);
+}
+.player button {
+  min-width: 6rem;
+  padding: 0.35rem 1.4rem 0.45rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--ground);
+  color: var(--ink);
   font: inherit;
-  font-weight: 600;
+  font-size: 1.35rem;
+  font-style: italic;
   cursor: pointer;
+}
+.player button:hover {
+  background: var(--paper);
+}
+.player :focus-visible {
+  outline-color: var(--paper);
 }
 .player label {
   display: flex;
@@ -260,7 +250,7 @@ small {
   cursor: pointer;
 }
 .player input {
-  accent-color: var(--ink);
+  accent-color: var(--ground);
 }
 .player input[type="range"] {
   width: 8rem;
@@ -271,16 +261,16 @@ small {
 .lesson {
   display: flex;
   flex-direction: column;
-  gap: 2.4rem;
+  gap: 2.2rem;
   min-width: 0;
   padding: var(--margin) var(--margin) 0;
 }
 .idea {
-  max-width: 34em;
-  margin-bottom: 1rem;
-  font-size: clamp(1.4rem, 2.1vw, 2.1rem);
-  letter-spacing: -0.015em;
-  line-height: 1.22;
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.7rem);
+  letter-spacing: -0.012em;
+  line-height: 1.16;
+  text-wrap: pretty;
 }
 .score {
   overflow-x: auto;
@@ -299,29 +289,11 @@ small {
   list-style: none;
 }
 .shape--now b {
-  background: var(--ground);
-  box-shadow: 0 0 0 0.25em var(--ground);
+  background: var(--shape);
+  box-shadow: 0 0 0 0.25em var(--shape);
 }
 .keyboard {
-  display: block;
-  width: 100%;
-  margin: 0.3rem 0 0.2rem;
-}
-.key {
-  stroke: var(--ink);
-  stroke-width: 0.7;
-}
-.key--white {
-  fill: var(--paper);
-}
-.key--black {
-  fill: var(--ink);
-}
-.key--left {
-  fill: var(--ground);
-}
-.key--right {
-  fill: var(--right);
+  margin: 0.3rem 0 0.1rem;
 }
 .lesson section {
   display: grid;
@@ -329,7 +301,9 @@ small {
   gap: var(--gutter);
 }
 .lesson h2 {
-  font-size: inherit;
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1.15;
 }
 .lesson section p + p {
   margin-top: 0.6rem;
@@ -342,50 +316,57 @@ small {
 }
 .around a {
   display: grid;
-  gap: 1.4rem;
   align-content: space-between;
-  min-height: 11rem;
+  min-height: 12rem;
   padding: 1rem var(--margin) 1.4rem;
   background: var(--ground);
   text-decoration: none;
 }
-.around a:hover {
-  background: var(--ink);
-  color: var(--paper);
+.around small {
+  font-style: italic;
+}
+.around a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
 }
 .around b {
-  font-size: clamp(1.3rem, 2vw, 1.9rem);
+  font-size: clamp(1.7rem, 2.6vw, 2.6rem);
 }
 
 @media (max-width: 50rem) {
-  .hero__text,
-  .issue,
+  .issue {
+    grid-template-columns: 1fr;
+  }
   .covers,
   .steps {
     grid-template-columns: 1fr 1fr;
-  }
-  .issue p {
-    grid-column: span 2;
-  }
-  .hero .voices {
-    height: 46svh;
   }
   .spread {
     grid-template-columns: 1fr;
   }
   .poster {
-    position: static;
+    position: relative;
     height: auto;
   }
-  .stage {
-    flex-basis: 80vw;
-  }
-  .poster h1 {
-    font-size: 2.6rem;
+  .stage .art {
+    position: static;
   }
   .lesson section {
     grid-template-columns: 1fr;
-    gap: 0.4rem;
+    gap: 0.3rem;
+  }
+}
+@media (max-width: 42rem) {
+  .hero__wide {
+    display: none;
+  }
+  .hero__tall {
+    display: block;
+  }
+  .hero__text {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

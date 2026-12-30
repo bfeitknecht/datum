@@ -1,60 +1,65 @@
 // The book: four issues of 32 pages. The page numbers start again in each issue, because each one is a booklet.
 
 #import "theme.typ": *
-#import "week.typ": circle-of-fifths, dates, spread
+#import "week.typ": circle-of-fifths, spread
 
-#let issues = toml("issues.toml").issue
-#let weeks = json("/build/weeks.json").map(w => (
-  w + (issue: calc.quo(w.n - 1, 13) + 1)
-))
 #let site = "datum.0xbf.ch"
 // The week whose voices are on the cover of each issue
-#let on-cover = (12, 25, 34, 47)
+#let on-cover = (7, 21, 34, 49)
 
 #set document(
   title: "Datum 2027, a year of jazz piano",
   author: "Basil Feitknecht",
 )
 #set page(width: page-width, height: page-height, margin: 0pt, fill: paper)
-#set text(font: sans, size: 9.4pt, fill: ink, lang: "en")
+#set text(font: serif, size: 10.2pt, fill: ink, lang: "en")
 #set par(leading: 0.55em, spacing: 0.75em)
 // The signs are narrow and touch the next number.
 #show regex("[♭♯]"): it => it + h(0.05em)
 
-#let title(body) = block(below: 9mm, display(30pt, body))
+#let title(body) = block(below: 9mm, display(33pt, body))
 
 /// One picture goes around the booklet. The back cover has the first half, the front cover has the second half.
-#let cover-picture(number, issue, front) = place(
-  dy: 78mm,
-  // The middle of the picture is 10 mm to the left of the fold, so that no bend is on it.
-  dx: if front { -page-width - 20mm } else { -20mm },
-  voices(
-    weeks.at(on-cover.at(number - 1) - 1).chords,
-    2 * page-width + 20mm,
-    page-height - 78mm - margin,
-    issue,
-    limit: 14mm,
-  ),
-)
+#let cover-picture(number, front) = {
+  let week = weeks.at(on-cover.at(number - 1) - 1)
+  let colours = palettes.at(number - 1)
+  place(rect(width: 100%, height: 100%, fill: colours.ground))
+  if front { numeral(number, page-width, page-height * 0.86, colours.shape) }
+  place(
+    dy: 84mm,
+    dx: if front { -page-width } else { 0mm },
+    voices(
+      week.chords,
+      2 * page-width,
+      page-height - 84mm - margin,
+      limit: 12mm,
+    ),
+  )
+}
 
-#let cover(number, issue, own) = page(fill: rgb(issue.ground), {
-  cover-picture(number, issue, true)
-  place(dx: margin - 1.2mm, dy: margin, display(120pt)[Datum])
-  place(dx: margin, dy: 48mm, box(width: width, columns-4(
-    display(17pt)[#number],
-    grid.cell(colspan: 2, display(17pt, issue.name)),
+#let cover(number, issue, own) = page({
+  place(top, block(width: 100%, height: page-height, clip: true, cover-picture(
+    number,
+    true,
+  )))
+  place(dx: margin - 1mm, dy: margin, display(127pt)[Datum])
+  place(dx: margin, dy: 51mm, box(width: width, columns-4(
+    grid.cell(colspan: 3, display(24pt, emph(issue.name))),
     [Jazz piano 2027 \ Weeks #own.first().n to #own.last().n],
   )))
 })
 
-#let back-cover(number, issue) = page(fill: rgb(issue.ground), {
-  cover-picture(number, issue, false)
+#let back-cover(number) = page({
+  place(top, block(width: 100%, height: page-height, clip: true, cover-picture(
+    number,
+    false,
+  )))
   place(dx: margin, dy: margin, box(width: width, columns-4(
-    grid.cell(colspan: 3, if number < 4 [
-      Next, issue #(number + 1) \ #issues.at(number).name
+    grid.cell(colspan: 3, display(24pt, if number < 4 [
+      Next, \ _#issues.at(number).name _
     ] else [
-      The end. \ Now play for someone.
-    ]),
+      The end. \ _Now play for someone._
+    ])),
     site,
   )))
 })
@@ -66,16 +71,19 @@
     column-gutter: gutter,
     row-gutter: 8mm,
     ..issue.rules.map(((name, body)) => {
-      text(size: 12pt, weight: 600, name)
-      v(-0.5mm)
+      text(size: 14pt, emph(name))
+      v(-1mm)
       body
     }),
   )
   v(1fr)
-  text(size: 14.5pt, tracking: -0.015em, issue.goal)
+  {
+    set par(leading: 0.4em)
+    text(size: 17pt, tracking: -0.01em, issue.goal)
+  }
   v(1fr)
-  bold[Twenty minutes a day]
-  v(1mm)
+  text(size: 14pt)[_Twenty minutes a day_]
+  v(0mm)
   columns-4(
     [Play the shapes. Slowly, no pedal.],
     [Do one exercise.],
@@ -83,34 +91,51 @@
     [Improvise, or play one of the tunes.],
   )
   v(1fr)
-  bold[How to read a poster]
-  v(1mm)
-  let bar(colour) = rect(width: 100%, height: 3mm, fill: colour)
+  text(size: 14pt)[_How to read a poster_]
+  v(0mm)
+  let bar(colour) = box(
+    width: 100%,
+    height: 8mm,
+    fill: palettes.first().shape,
+    place(horizon, rect(width: 100%, height: 3mm, fill: colour)),
+  )
   columns-4(
     [#bar(ink) Left hand.],
-    [#bar(rgb(issue.right)) Right hand.],
+    [#bar(paper) Right hand.],
     grid.cell(
       colspan: 2,
-      [Time goes right and pitch goes up. A straight line is a finger that stays.],
+      [Time goes right and pitch goes up. A thick line is a finger that stays, a thin line is a jump.],
     ),
   )
 })
 
-#let contents-page(issue, own) = page(
-  fill: rgb(issue.ground),
-  margin: margin,
-  block(height: 100%, grid(
-    columns: (column + gutter, 1fr, column),
-    rows: (1fr,) * 13,
-    ..own
-      .map(week => (
-        display(17pt)[#week.n],
-        display(17pt, week.title),
-        small[#dates(week) \ #week.key],
-      ))
-      .flatten(),
+#let contents-page(own) = page(grid(
+  columns: 100%,
+  rows: (1fr,) * 13,
+  ..own.map(week => block(
+    width: 100%,
+    height: 100%,
+    fill: week.palette.ground,
+    clip: true,
+    {
+      let number = text(
+        size: 64pt,
+        weight: 700,
+        tracking: -0.06em,
+        top-edge: "cap-height",
+        bottom-edge: "baseline",
+        fill: week.palette.shape,
+        str(week.n),
+      )
+      place(horizon, dx: margin - 1mm, number)
+      place(horizon, dx: margin, box(width: width, grid(
+        columns: (column + gutter, 1fr, column),
+        align: horizon,
+        [], display(20pt, week.title), small(emph[#dates(week) \ #week.key]),
+      )))
+    },
   )),
-)
+))
 
 #let tunes-page(issue, own) = page(margin: margin, {
   title[Tunes]
@@ -138,7 +163,7 @@
     ..names.chunks(half).map(part => stack(spacing: 3.6mm, ..part.map(line))),
   )
   v(1fr)
-  bold[Your own]
+  text(size: 14pt)[_Your own_]
   for _ in range(4) {
     block(height: 9mm, width: 100%, spacing: 0pt, stroke: (bottom: 0.5pt + ink))
   }
@@ -151,10 +176,10 @@
     rows: (7mm,) + (1fr,) * 13,
     align: (x, y) => horizon,
     [],
-    ..("M", "T", "W", "T", "F", "S", "S").map(bold),
+    ..("M", "T", "W", "T", "F", "S", "S").map(emph),
     ..own
       .map(week => (
-        [#bold[#week.n] #h(1.5mm) #small(dates(week))],
+        [*#week.n* #h(1.5mm) #small(emph(dates(week)))],
         ..week.days.map(day => circle(
           radius: 4.4mm,
           stroke: 0.5pt + ink,
@@ -174,11 +199,11 @@
   let own = weeks.filter(w => w.issue == i + 1)
   cover(i + 1, issue, own)
   rules-page(issue)
-  contents-page(issue, own)
-  for week in own { spread(week, issue) }
+  contents-page(own)
+  for week in own { spread(week) }
   tunes-page(issue, own)
   days-page(issue, own)
-  back-cover(i + 1, issue)
+  back-cover(i + 1)
 }
 
 // A text that is too long makes a new page, and then all booklets are wrong.

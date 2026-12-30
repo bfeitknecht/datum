@@ -1,10 +1,36 @@
 # The four issues, one for each quarter: 13 weeks, 32 pages, 8 sheets of A4.
-# `ground` is the colour of the posters, `right` is the colour of the right hand. The left hand is always black.
+# The colours of the posters, one pair for each week, again and again. Black and white voices must be clear on both.
+
+[[palette]]
+ground = "#8AD3F8"
+shape = "#F0421C"
+
+[[palette]]
+ground = "#FFC22E"
+shape = "#F78FB3"
+
+[[palette]]
+ground = "#F0421C"
+shape = "#F9B4CB"
+
+[[palette]]
+ground = "#2FA36B"
+shape = "#FFC22E"
+
+[[palette]]
+ground = "#F7A3C0"
+shape = "#2F62D9"
+
+[[palette]]
+ground = "#FF8A3D"
+shape = "#4FA3EE"
+
+[[palette]]
+ground = "#4E7DF2"
+shape = "#FF8A3D"
 
 [[issue]]
 name = "No Root"
-ground = "#A9DDF7"
-right = "#F0421C"
 deck = "The left hand, alone"
 rules = [
   [
@@ -28,8 +54,6 @@ goal = "On 4 April you can comp any ii–V–I with the left hand, play a jazz b
 
 [[issue]]
 name = "Two Hands"
-ground = "#F9B4CB"
-right = "#DE2A1B"
 deck = "Open voicings and first tunes"
 rules = [
   [
@@ -53,8 +77,6 @@ goal = "On 4 July you can play Blue Bossa and Misty alone, comp a minor blues an
 
 [[issue]]
 name = "Colour"
-ground = "#FFD338"
-right = "#0B8F5A"
 deck = "Altered, bright, modal, symmetrical"
 rules = [
   [
@@ -78,8 +100,6 @@ goal = "On 3 October you can colour any dominant in three ways, play Stella by S
 
 [[issue]]
 name = "Repertoire"
-ground = "#FF8248"
-right = "#2B2FC0"
 deck = "Thirteen tunes to play for people"
 rules = [
   [

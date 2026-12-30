@@ -265,10 +265,10 @@ def lily_score(week: dict) -> str:
 \language "english"
 #(define-markup-command (symbol layout props text) (string?)
   (interpret-markup layout props
-    #{{ \markup \override #'(font-name . "Instrument Sans SemiBold,Datum Signs") \abs-fontsize #10 #text #}}))
+    #{{ \markup \override #'(font-name . "STIX Two Text,STIX Two Math Bold") \abs-fontsize #10 #text #}}))
 #(define-markup-command (numeral layout props text) (string?)
   (interpret-markup layout props
-    #{{ \markup \override #'(font-name . "Instrument Sans,Datum Signs") \abs-fontsize #6.4 #text #}}))
+    #{{ \markup \override #'(font-name . "STIX Two Text,STIX Two Math") \abs-fontsize #7 #text #}}))
 #(set-global-staff-size 14)
 \paper {{
   page-breaking = #ly:one-page-breaking
