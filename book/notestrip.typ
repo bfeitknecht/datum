@@ -43,55 +43,6 @@
   (letter-index.at(letter) + 7 * oct) - (letter-index.at(bl) + 7 * bo)
 }
 
-// Spell a pitch class on the sharp or flat side.
-//   pc: 0–11, octave: the octave the pitch sounds in (middle C = C4)
-#let spell(pc, octave: 4, flats: false) = {
-  let p = calc.rem(pc, 12)
-  let table = if flats {
-    (
-      (0, "C", 0),
-      (1, "D", -1),
-      (2, "D", 0),
-      (3, "E", -1),
-      (4, "E", 0),
-      (5, "F", 0),
-      (6, "G", -1),
-      (7, "G", 0),
-      (8, "A", -1),
-      (9, "A", 0),
-      (10, "B", -1),
-      (11, "B", 0),
-    )
-  } else {
-    (
-      (0, "C", 0),
-      (1, "C", 1),
-      (2, "D", 0),
-      (3, "D", 1),
-      (4, "E", 0),
-      (5, "F", 0),
-      (6, "F", 1),
-      (7, "G", 0),
-      (8, "G", 1),
-      (9, "A", 0),
-      (10, "A", 1),
-      (11, "B", 0),
-    )
-  }
-  let (_, letter, acc) = table.at(p)
-  if acc > 0 and letter == "B" {
-    (letter, octave + 1, acc)
-  } else {
-    (letter, octave, acc)
-  }
-}
-
-// The keys that are written on the flat side.
-#let key-flats(key) = {
-  let k = key.split(" ").at(0).replace("♭", "b").replace("♯", "#")
-  k in ("F", "Bb", "Eb", "Ab", "Db", "Gb")
-}
-
 // ---------------------------------------------------------------------------
 // One staff, one voice.
 //
@@ -143,10 +94,9 @@
     // The five lines.
     for i in range(0, 5) {
       let y = y-bottom - i * ss
-      place(left + top, dx: 0pt, dy: y - 0.16pt, box(
-        width: 100%,
-        height: 0.32pt,
-        fill: ink-soft.transparentize(55%),
+      place(left + top, dx: 0pt, dy: y, line(
+        length: 100%,
+        stroke: 0.4pt + ink-soft.transparentize(55%),
       ))
     }
 
@@ -170,10 +120,9 @@
         let k = calc.quo(-p + 1, 2)
         for j in range(1, k + 1) {
           let ly = y-bottom + j * ss
-          place(left + top, dx: x - 1.9 * ss, dy: ly - 0.16pt, box(
-            width: 3.8 * ss,
-            height: 0.32pt,
-            fill: ink-soft.transparentize(35%),
+          place(left + top, dx: x - 1.9 * ss, dy: ly, line(
+            length: 3.8 * ss,
+            stroke: 0.4pt + ink-soft.transparentize(35%),
           ))
         }
       }
@@ -181,10 +130,9 @@
         let k = calc.quo(p - 8 + 1, 2)
         for j in range(1, k + 1) {
           let ly = y-bottom - (4 + j) * ss
-          place(left + top, dx: x - 1.9 * ss, dy: ly - 0.16pt, box(
-            width: 3.8 * ss,
-            height: 0.32pt,
-            fill: ink-soft.transparentize(35%),
+          place(left + top, dx: x - 1.9 * ss, dy: ly, line(
+            length: 3.8 * ss,
+            stroke: 0.4pt + ink-soft.transparentize(35%),
           ))
         }
       }
@@ -219,16 +167,23 @@
 // carrying the root of every chord in the progression at its written pitch. (The choice
 // of register is fixed: roots in octave 3 for the bass, the same roots an octave up for
 // the treble, so the same pitch class is told twice at the octave — the reading a player
-// needs when learning a form.) Chord rows longer than eight are cut to eight evenly
+// needs when learning a form.) A row of more than ten chords is cut to ten evenly
 // spaced positions, which is the most that stays legible across 132 mm.
 
-#let root-at(c, octave, flats: false) = {
-  let pc = pc-of(c)
-  let (letter, oct, acc) = spell(pc, octave: octave, flats: flats)
-  (letter: letter, oct: oct, acc: acc)
+// The root as the chord symbol writes it: A♭7 is an A with a flat, never a G♯.
+#let root-at(c, octave) = {
+  let root = pretty(c.root)
+  let acc = if root.ends-with("♭") {
+    -1
+  } else if root.ends-with("♯") {
+    1
+  } else {
+    0
+  }
+  (letter: root.first(), oct: octave, acc: acc)
 }
 
-#let strip-notes(chords, octave: 4, flats: false, limit: 10) = {
+#let strip-notes(chords, octave: 4, limit: 10) = {
   let cs = if chords.len() > limit {
     // keep the first, last and evenly spaced interior chords
     range(0, limit).map(i => chords.at(calc.quo(
@@ -238,14 +193,13 @@
   } else {
     chords
   }
-  cs.map(c => root-at(c, octave, flats: flats))
+  cs.map(c => root-at(c, octave))
 }
 
 // Two staves for a week's progression, treble over bass.
-#let week-staffs(w, ink: ink, flats: none, ss: 1.34mm) = {
-  let fl = if flats == none { key-flats(w.key) } else { flats }
-  let treble = strip-notes(w.chords, octave: 4, flats: fl)
-  let bass = strip-notes(w.chords, octave: 3, flats: fl)
+#let week-staffs(w, ink: ink, ss: 1.34mm) = {
+  let treble = strip-notes(w.chords, octave: 4)
+  let bass = strip-notes(w.chords, octave: 3)
   {
     staff(treble, clef: "treble", ink: ink, ss: ss)
     v(1.0mm)

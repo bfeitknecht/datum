@@ -30,9 +30,13 @@
 
     /* the chapter ink in use; set on <body> data-chapter, or per section */
     --ink-spot: var(--fluoro);
+    /* the same ink for text: contrast 4.5 or more on the paper */
+    --ink-text: #c2350c;
 
-    --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
-    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --serif: "Fraunces", "JetBrains Mono", "Iowan Old Style", Georgia, serif;
+    --sans:
+      "Inter", "JetBrains Mono", system-ui, -apple-system, "Segoe UI",
+      sans-serif;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --measure: 40rem;
@@ -76,6 +80,20 @@
     font-family: "Fraunces";
     src: url("fonts/fraunces-900.woff2") format("woff2");
     font-weight: 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-300-italic.woff2") format("woff2");
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Fraunces";
+    src: url("fonts/fraunces-400-italic.woff2") format("woff2");
+    font-weight: 400;
+    font-style: italic;
     font-display: swap;
   }
   @font-face {
@@ -155,24 +173,31 @@
   /* Chapter inks on the page and on any section that carries `data-chapter`. */
   [data-chapter="1"] {
     --ink-spot: var(--fluoro);
+    --ink-text: #c2350c;
   }
   [data-chapter="2"] {
     --ink-spot: var(--cobalt);
+    --ink-text: var(--cobalt);
   }
   [data-chapter="3"] {
     --ink-spot: var(--sun);
+    --ink-text: #85600a;
   }
   [data-chapter="4"] {
     --ink-spot: var(--mint);
+    --ink-text: #1f7556;
   }
   [data-chapter="5"] {
     --ink-spot: var(--pink);
+    --ink-text: #b02e66;
   }
   [data-chapter="6"] {
     --ink-spot: var(--cobalt);
+    --ink-text: var(--cobalt);
   }
   [data-chapter="7"] {
     --ink-spot: var(--fluoro);
+    --ink-text: #c2350c;
   }
 
   ::selection {
@@ -431,7 +456,7 @@
     font-size: clamp(2.6rem, 6vw, 4.25rem);
     line-height: 0.8;
     letter-spacing: -0.045em;
-    color: var(--ink-spot);
+    color: var(--ink-text);
   }
 
   .week-head__dates {
@@ -450,7 +475,7 @@
     font-weight: 600;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: var(--ink-spot);
+    color: var(--ink-text);
   }
 
   .week-head h1 {
@@ -746,7 +771,7 @@
   .week-head {
     padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(1rem, 2vw, 1.5rem);
     display: grid;
-    grid-template-columns: var(--rail) 1fr;
+    grid-template-columns: 8.5rem 1fr;
     gap: clamp(0.75rem, 2vw, 1.75rem);
     align-items: start;
   }
@@ -776,7 +801,7 @@
     font-size: 0.66rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--ink-spot);
+    color: var(--ink-text);
     font-weight: 500;
   }
 
@@ -788,6 +813,13 @@
   .week-head .deck {
     margin-top: 0.6rem;
     font-size: clamp(1.05rem, 2vw, 1.3rem);
+  }
+
+  .week-head__thesis {
+    max-width: var(--measure);
+    margin-top: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
   }
 
   .spec-strip {
@@ -860,7 +892,7 @@
   }
 
   .bar__chord:hover .bar__sym {
-    color: var(--ink-spot);
+    color: var(--ink-text);
   }
 
   .numerals {
@@ -889,7 +921,7 @@
     font-family: var(--mono);
     font-size: 0.7rem;
     font-weight: 700;
-    color: var(--ink-spot);
+    color: var(--ink-text);
     padding-top: 0.15rem;
   }
 
@@ -1208,7 +1240,9 @@
     :root {
       --rail: 3.4rem;
     }
-    .week-head,
+    .week-head {
+      grid-template-columns: 1fr;
+    }
     .move {
       grid-template-columns: var(--rail) 1fr;
     }
@@ -1255,7 +1289,9 @@
     :root {
       --rail: 3.4rem;
     }
-    .week-head,
+    .week-head {
+      grid-template-columns: 1fr;
+    }
     .move {
       grid-template-columns: var(--rail) 1fr;
     }
@@ -1389,7 +1425,7 @@
     width: 100%;
     height: auto;
     overflow: visible;
-    color: var(--ink-spot);
+    color: var(--ink-text);
   }
 
   .circle__key {
@@ -1462,7 +1498,7 @@
 
   @media (width < 640px) {
     .circle-wrap__body {
-      grid-template-columns: 1fr;
+      grid-template-columns: 8rem 1fr;
     }
 
     .listen-row {

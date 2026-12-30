@@ -5,9 +5,7 @@
 
 #import "theme.typ": *
 #import "chapters.typ": chapters
-#import "week.typ": chapter-ink, spaced-label, week-dates
-#import "notestrip.typ": spell, staff
-#import "harmony.typ": letter-to-pc
+#import "notestrip.typ": root-at, staff
 
 // The page geometry itself lives in `main.typ`: a `set page` inside a function body only
 // reaches content inside that body, so per-page geometry has to be the document default
@@ -18,7 +16,8 @@
   set par(justify: false)
 }
 
-#let furniture(running: none, folio: none) = {
+// The running head and the page number. The number is the PDF page: the reader uses the same.
+#let furniture(running: none) = {
   if running != none {
     place(top + left, dx: 0pt, dy: -8.5mm, text(
       font: mono,
@@ -29,15 +28,13 @@
       caps(running),
     ))
   }
-  if folio != none {
-    place(bottom + right, dx: 0pt, dy: 8mm, text(
-      font: serif,
-      size: size-small,
-      weight: 500,
-      fill: ink-soft,
-      str(folio),
-    ))
-  }
+  place(bottom + right, dx: 0pt, dy: 8mm, text(
+    font: serif,
+    size: size-small,
+    weight: 500,
+    fill: ink-soft,
+    context here().page(),
+  ))
 }
 
 // ---------------------------------------------------------------------------
@@ -90,7 +87,6 @@
       "A WEEKLY ALMANAC OF JAZZ HARMONY · 2027",
     )
     v(3.5mm)
-    linebreak()
     text(
       font: serif,
       size: 58pt,
@@ -110,10 +106,8 @@
       [2027],
     )
     v(6mm)
-    linebreak()
     line(length: 100%, stroke: (paint: rule, thickness: heavy))
     v(3.5mm)
-    linebreak()
     text(font: sans, size: 9.6pt, fill: ink-soft, [
       Fifty-two progressions, one per week, from the first ii–V–I to the last symmetrical
       cycle. Each week is one page: the form, the voice leading, the analysis, one thing to
@@ -151,7 +145,7 @@
 
 #let title-page() = {
   base-page()
-  furniture(folio: 1)
+  furniture()
   v(42mm)
   text(
     font: mono,
@@ -162,7 +156,6 @@
     "DATUM · 2027",
   )
   v(4mm)
-  linebreak()
   text(
     font: serif,
     size: 46pt,
@@ -182,10 +175,8 @@
     [2027],
   )
   v(8mm)
-  linebreak()
   line(length: 42mm, stroke: (paint: rule, thickness: heavy))
   v(6mm)
-  linebreak()
   // A 78 mm measure: the same line length the week pages use, so the book has one voice.
   block(width: 78mm, text(font: sans, size: 10pt, fill: ink-soft, [
     A week-by-week course in jazz harmony, written for players who already read chord
@@ -193,10 +184,9 @@
     voice leading, its analysis, one exercise, and what to listen to.
   ]))
   v(5mm)
-  linebreak()
   block(width: 78mm, text(font: sans, size: 9pt, fill: ink-soft, [
     It is also a calendar. Every week page carries the seven days of that week, ruled and
-    blank, for your own dates; two planner spreads at the front give the whole year.
+    blank, for your own dates; two planner pages at the front give the whole year.
   ]))
   place(bottom + left, dx: 0pt, dy: 8mm, text(
     font: mono,
@@ -211,7 +201,7 @@
 
 #let how-to-read() = {
   base-page()
-  furniture(running: "How to read a week", folio: 2)
+  furniture(running: "How to read a week")
   text(
     font: sans,
     size: 22pt,
@@ -313,7 +303,7 @@
 
 #let map-page(weeks) = {
   base-page()
-  furniture(running: "The map", folio: 5)
+  furniture(running: "The map")
   text(
     font: sans,
     size: 22pt,
@@ -332,15 +322,14 @@
   // Seven rows, one per chapter: ink chip, name and subtitle, and where it sits in the year.
   // A list, not a grid — the chapter names are the only thing worth scanning here.
   for (i, ch) in chapters.enumerate() {
-    let ink = inks.at(calc.rem(ch.n - 1, inks.len()))
+    let ink = chapter-text-ink(ch.n)
     let ws = weeks.filter(w => w.chapter == ch.n)
-    if i > 0 { v(2.8mm) }
-    linebreak()
+    if i > 0 { v(8mm) }
     grid(
       columns: (5mm, 1fr, 32mm),
       column-gutter: 5mm,
       align: top,
-      box(width: 5mm, height: 5mm, fill: ink),
+      box(width: 5mm, height: 5mm, fill: chapter-ink(ch.n)),
       {
         text(
           font: serif,
@@ -356,11 +345,10 @@
           size: 10pt,
           weight: 300,
           style: "italic",
-          fill: ink-faint,
+          fill: ink-soft,
           ch.subtitle,
         )
         v(1.8mm)
-        linebreak()
         text(
           font: sans,
           size: 7.4pt,
@@ -387,15 +375,16 @@
   }
 }
 
-#let chapter-opener(ch, folio: none) = {
+#let chapter-opener(ch) = {
   base-page()
-  furniture(folio: folio)
-  let ink = inks.at(calc.rem(ch.n - 1, inks.len()))
+  furniture()
+  let spot = chapter-ink(ch.n)
+  let spot-text = chapter-text-ink(ch.n)
   // A full-bleed ink block at the top; the number sits inside it.
   place(left + top, dx: -margin-left, dy: -margin-top, box(
     width: page-width,
     height: 70mm,
-    fill: overprint(ink, amount: 18%),
+    fill: overprint(spot, amount: 18%),
   ))
   place(left + top, dx: -margin-left, dy: -margin-top, box(
     width: page-width,
@@ -410,7 +399,7 @@
         ..range(0, cols * rows).map(i => {
           let on = calc.rem(i * 5 + ch.n * 3, 9) == 0
           box(width: 100%, height: 100%, fill: if on {
-            overprint(ink, amount: 45%)
+            overprint(spot, amount: 45%)
           })
         }),
       )
@@ -421,7 +410,7 @@
     size: size-micro,
     weight: 500,
     tracking: 0.16em,
-    fill: ink,
+    fill: spot-text,
     "CHAPTER " + pad2(ch.n),
   ))
   place(left + top, dx: 0pt, dy: 64mm, text(
@@ -429,7 +418,7 @@
     size: 62pt,
     weight: 900,
     tracking: -0.04em,
-    fill: ink,
+    fill: spot-text,
     pad2(ch.n),
   ))
 
@@ -439,11 +428,10 @@
     size: 30pt,
     weight: 700,
     tracking: -0.025em,
-    fill: ink,
+    fill: spot-text,
     ch.name,
   )
   v(1.6mm)
-  linebreak()
   text(
     font: serif,
     size: 15pt,
@@ -453,17 +441,14 @@
     ch.subtitle,
   )
   v(6mm)
-  linebreak()
   line(length: 100%, stroke: (paint: rule, thickness: heavy))
   v(4mm)
-  linebreak()
   text(font: sans, size: 10pt, fill: ink, ch.essay)
   v(5mm)
-  linebreak()
   block(
     width: 100%,
     inset: (x: 4mm, y: 3.4mm),
-    fill: overprint(inks.at(1), amount: 91%),
+    fill: overprint(spot, amount: 88%),
     {
       set par(justify: false)
       text(font: sans, size: 8.8pt, fill: ink, caps("Note") + "  " + ch.note)
@@ -492,8 +477,8 @@
 
 #let month-grid(year, month) = {
   let first = datetime(year: year, month: month, day: 1)
-  // Monday-first offset: `weekday()` is 1 for Sunday.
-  let lead = calc.rem(first.weekday() + 5, 7)
+  // Empty cells before day 1. `weekday()` is 1 for Monday.
+  let lead = first.weekday() - 1
   let last = (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31).at(month - 1)
   let days = range(1, last + 1)
   set text(font: mono, size: 5.6pt, weight: 500)
@@ -537,9 +522,9 @@
   })
 }
 
-#let planner-part(months, running: "The year", folio: none, note: "") = {
+#let planner-part(months, running: "The year", note: "") = {
   base-page()
-  furniture(running: running, folio: folio)
+  furniture(running: running)
   text(
     font: sans,
     size: 22pt,
@@ -581,7 +566,6 @@
   planner-part(
     range(1, 7),
     running: "The year · January–June",
-    folio: 3,
     note: [
       Twelve months, every day ruled. The small grey number in the corner of a day is its
       chord week, so you can find a week from a date: week 1 begins Monday 4 January.
@@ -591,7 +575,6 @@
   planner-part(
     range(7, 13),
     running: "The year · July–December",
-    folio: 4,
     note: [
       Weeks 27 to 52. Week 53 does not exist in 2027: the year closes on Friday 31
       December, in the last days of week 52.
@@ -620,7 +603,7 @@
 
 #let circle-page() = {
   base-page()
-  furniture(running: "The circle", folio: 6)
+  furniture(running: "The circle")
   text(
     font: sans,
     size: 22pt,
@@ -717,7 +700,6 @@
           "CLOCKWISE",
         )
         v(1mm)
-        linebreak()
         text(
           font: mono,
           size: 5.8pt,
@@ -733,7 +715,6 @@
   let note(head, body) = block({
     text(font: sans, size: 8.6pt, weight: 600, fill: ink, head)
     v(1mm)
-    linebreak()
     text(font: sans, size: 8.2pt, fill: ink-soft, body)
   })
   let notes = block({
@@ -742,19 +723,16 @@
       [C–G–D–A–E–B. This is the root motion of ii–V–I read backwards, and the bass of Autumn Leaves.],
     )
     v(6mm)
-    linebreak()
     note(
       [Anticlockwise is a fourth up],
       [D–G–C: the bass of every ii–V–I. Most standards are built from this direction.],
     )
     v(6mm)
-    linebreak()
     note(
       [Neighbours differ by one note],
       [Step one place and you change a single pitch: C major to G major is F to F♯.],
     )
     v(6mm)
-    linebreak()
     note(
       [Opposite is a tritone],
       [C and G♭, B and F. The two poles of the circle are the two poles of the dominant.],
@@ -770,42 +748,7 @@
   v(4mm)
 
   // The twelve roots in circle order, treble then bass: the circle as a line of notes.
-  let flats = (
-    false,
-    false,
-    false,
-    false,
-    false,
-    false,
-    true,
-    true,
-    true,
-    true,
-    true,
-    true,
-  )
-  let notes(oct) = circle-keys
-    .enumerate()
-    .map(((i, k)) => {
-      let pc = (
-        letter-to-pc.at(k.maj.at(0))
-          + (
-            if k.maj.contains("♭") {
-              -1
-            } else if k.maj.contains("♯") {
-              1
-            } else {
-              0
-            }
-          )
-      )
-      let (letter, o, acc) = spell(
-        calc.rem(pc, 12),
-        octave: oct,
-        flats: flats.at(i),
-      )
-      (letter: letter, oct: o, acc: acc)
-    })
+  let notes(oct) = circle-keys.map(k => root-at((root: k.maj), oct))
   text(
     font: mono,
     size: size-micro,

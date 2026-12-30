@@ -11,12 +11,10 @@
 
 #import "theme.typ": *
 #import "harmony.typ": *
-#import "notestrip.typ": key-flats, week-staffs
+#import "notestrip.typ": week-staffs
 #import "weekcircle.typ": week-circle
 #import "listen-links.typ": listen-links
 #import "@preview/tiaoma:0.3.0": qrcode
-
-#let chapter-ink(ch) = inks.at(calc.rem(ch - 1, inks.len()))
 
 // Mon 4 Jan 2027 is the Monday of ISO week 1.
 #let week-days(n) = {
@@ -69,11 +67,19 @@
     )))
 }
 
-// Beats in a bar, from a meter string like "4/4" or "6/8".
+// Beats in a bar, from a meter such as "4/4". In "12/8" a beat is three eighths.
 #let beats-per-bar(meter) = {
   let t = if type(meter) == str { meter } else { meter.text }
   let m = t.match(regex("^([0-9]+)/([0-9]+)$"))
-  if m == none { 4 } else { int(m.captures.at(0)) * 4 / int(m.captures.at(1)) }
+  if m == none {
+    4
+  } else {
+    if m.captures.at(1) == "8" {
+      calc.quo(int(m.captures.at(0)), 3)
+    } else {
+      int(m.captures.at(0))
+    }
+  }
 }
 
 // Group a chord list into bars. Chords with `beats` that cross a bar line are split,
@@ -287,7 +293,8 @@
 
 // The QR code for a week's record: the lab86 link page (every service) for the first
 // recording in the listen line. Week 52 points at lab86 itself.
-#let listen-qr(w, ink: ink) = {
+// Black, so that every phone can read it.
+#let listen-qr(w) = {
   let url = listen-links.at(str(w.n), default: listen-url)
   block({
     box(
@@ -300,7 +307,6 @@
       )),
     )
     v(1.1mm)
-    linebreak()
     text(
       font: mono,
       size: 4.9pt,
@@ -312,8 +318,9 @@
   })
 }
 
-#let week-page(w, page-number: none) = {
-  let ink = chapter-ink(w.chapter)
+#let week-page(w) = {
+  let spot = chapter-ink(w.chapter)
+  let ink = chapter-text-ink(w.chapter)
   let (d1, d2) = week-dates(w.n)
   set page(
     width: page-width,
@@ -333,12 +340,12 @@
   place(left + top, dx: -margin-left, dy: -margin-top, box(
     width: 3.5mm,
     height: page-height,
-    fill: overprint(ink, amount: 15%),
+    fill: overprint(spot, amount: 15%),
   ))
   place(left + bottom, dx: -margin-left, dy: 0pt, box(
     width: 3.5mm,
     height: 26mm,
-    fill: ink,
+    fill: spot,
   ))
 
   // 1. Head. The rail carries the week number, the dates and — below the rule — the
@@ -353,7 +360,6 @@
       "WEEK",
     )
     v(1mm)
-    linebreak()
     text(
       font: serif,
       size: 30pt,
@@ -363,7 +369,6 @@
       "W" + pad2(w.n),
     )
     v(-2.4mm)
-    linebreak()
     text(
       font: mono,
       size: 5.6pt,
@@ -373,7 +378,6 @@
       d1 + "-" + d2,
     )
     v(4mm)
-    linebreak()
     line(length: 100%, stroke: (paint: rule, thickness: heavy))
   })
   let head = block({
@@ -386,7 +390,6 @@
       caps(w.chapter-name),
     )
     v(1.8mm)
-    linebreak()
     text(
       font: serif,
       size: 24pt,
@@ -396,7 +399,6 @@
       w.title,
     )
     v(1.6mm)
-    linebreak()
     text(
       font: serif,
       size: 14pt,
@@ -406,7 +408,6 @@
       w.subtitle,
     )
     v(3.4mm)
-    linebreak()
     text(font: sans, size: 9.4pt, weight: 400, fill: ink-soft, w.thesis)
   })
   let head-row = grid(
@@ -481,7 +482,7 @@
     // 7. Practice
     rail-row([Practice], box(
       width: 100%,
-      fill: overprint(ink, amount: 90%),
+      fill: overprint(spot, amount: 88%),
       inset: (x: 3.4mm, y: 2.5mm * k),
       {
         set par(justify: false)
@@ -497,7 +498,7 @@
       column-gutter: 4mm,
       align: top,
       text(font: sans, size: size-small, fill: ink-soft, w.listen),
-      listen-qr(w, ink: ink),
+      listen-qr(w),
     ))
   }
 
@@ -531,21 +532,19 @@
     fill: ink-soft,
     caps("Hear these · " + listen-host),
   )))
-  if page-number != none {
-    place(bottom + right, dx: 0pt, dy: 7.5mm, text(
-      font: serif,
-      size: size-small,
-      weight: 500,
-      fill: ink-soft,
-      str(page-number),
-    ))
-  }
+  place(bottom + right, dx: 0pt, dy: 7.5mm, text(
+    font: serif,
+    size: size-small,
+    weight: 500,
+    fill: ink-soft,
+    context here().page(),
+  ))
   // A small ink square in the bottom margin, beside the folio: the chapter colour, carried
   // to the foot. It sits in the margin, not on the text block, so long weeks cannot run
   // into it.
   place(bottom + right, dx: -14mm, dy: 7.2mm, box(
     width: 2.6mm,
     height: 2.6mm,
-    fill: ink,
+    fill: spot,
   ))
 }

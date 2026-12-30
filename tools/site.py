@@ -71,35 +71,6 @@ WEEK_PAGE = week_pages()
 
 LETTER_INDEX = {"C": 0, "D": 1, "E": 2, "F": 3, "G": 4, "A": 5, "B": 6}
 LETTER_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
-FLAT_KEYS = {"F", "Bb", "Eb", "Ab", "Db", "Gb"}
-SHARP_SPELL = {
-    0: ("C", 0),
-    1: ("C", 1),
-    2: ("D", 0),
-    3: ("D", 1),
-    4: ("E", 0),
-    5: ("F", 0),
-    6: ("F", 1),
-    7: ("G", 0),
-    8: ("G", 1),
-    9: ("A", 0),
-    10: ("A", 1),
-    11: ("B", 0),
-}
-FLAT_SPELL = {
-    0: ("C", 0),
-    1: ("D", -1),
-    2: ("D", 0),
-    3: ("E", -1),
-    4: ("E", 0),
-    5: ("F", 0),
-    6: ("G", -1),
-    7: ("G", 0),
-    8: ("A", -1),
-    9: ("A", 0),
-    10: ("B", -1),
-    11: ("B", 0),
-}
 GLYPH_CLEF_TREBLE = "&#xE050;"
 GLYPH_CLEF_BASS = "&#xE062;"
 GLYPH_NOTE = "&#xE0A4;"
@@ -117,11 +88,10 @@ def _root_pc(chord: dict) -> int:
     return pc % 12
 
 
-def _spell(pc: int, octave: int, flats: bool) -> tuple[str, int, int]:
-    letter, acc = (FLAT_SPELL if flats else SHARP_SPELL)[pc % 12]
-    if acc > 0 and letter == "B":
-        return letter, octave + 1, acc
-    return letter, octave, acc
+def _spell(chord: dict, octave: int) -> tuple[str, int, int]:
+    """The root as the chord symbol writes it: letter, octave, accidental."""
+    root = str(chord["root"])
+    return root[0], octave, {"♭": -1, "♯": 1}.get(root[-1], 0)
 
 
 def _staff_pos(letter: str, octave: int, clef: str) -> int:
@@ -183,12 +153,11 @@ def _staff_svg(notes: list[tuple[str, int, int]], clef: str, *, ss: float = 6.0,
 
 
 def notes_strip(w: dict) -> str:
-    flats = str(w["key"]).split(" ")[0].replace("♭", "b") in FLAT_KEYS
     chords = w["chords"]
     if len(chords) > 10:
         chords = [chords[round(i * (len(chords) - 1) / 9)] for i in range(10)]
-    treble = [_spell(_root_pc(c), 4, flats) for c in chords]
-    bass = [_spell(_root_pc(c), 3, flats) for c in chords]
+    treble = [_spell(c, 4) for c in chords]
+    bass = [_spell(c, 3) for c in chords]
     names = " ".join(str(c["sym"]) for c in chords)
     return (
         f'<section class="notes" aria-label="The chord roots on the staff">'
@@ -525,6 +494,7 @@ def week_article(w: dict, *, here: str = "", show_open: bool = True) -> str:
       <p class="week-head__chapter">{esc(w["chapterName"])}</p>
       <h1>{esc(w["title"])}</h1>
       <p class="deck">{esc(w["subtitle"])}</p>
+      <p class="week-head__thesis">{esc(w["thesis"])}</p>
     </div>
   </header>
   {diary(w)}
@@ -597,7 +567,7 @@ def index() -> str:
         a = abs((math.sin(i * 12.9898 + 31.0) * 43758.5453) % 1)
         b = abs((math.sin(i * 39.346 + 11.135) * 24634.6345) % 1)
         s = 0.9 + abs((a * b * 7) % 1) * 3.2
-        dots.append(f'<i style="left:{a * 94:.2f}%;top:{b * 90:.2f}%;width:{s:.2f}%"></i>')
+        dots.append(f'<i style="left:{a * 94:.2f}%;top:{b * 90:.2f}%;width:{s:.2f}%;aspect-ratio:1"></i>')
     lattice = "".join(f'<i class="{"on" if (i * 5 + 31) % 7 < 2 else ""}"></i>' for i in range(108))
 
     body = f"""<main class="wrap">
@@ -665,7 +635,7 @@ def reader() -> str:
     <div class="reader__film" data-reader-film role="group" aria-label="All pages"></div>
   </div>
   <p class="faint" style="max-width:46rem;margin-top:1rem">The pages are the print edition, rendered
-    from the same PDF that goes to the printer. <a href="datum.pdf?v={V}">The PDF</a> is 66 pages, A4 portrait.</p>
+    from the same source as <a href="datum.pdf?v={V}">the PDF</a>, {len(PAGES)} pages, A4 portrait.</p>
 </main>"""
     return shell(
         "The book — Datum",
@@ -680,23 +650,21 @@ def print_page() -> str:
         ("Format", "A4 portrait, 210 × 297 mm"),
         ("Pages", str(len(PAGES))),
         ("Paper", "Uncoated 120 gsm, warm white"),
-        ("Inks", "Black + one spot ink per chapter"),
-        ("Binding", "Saddle-stitch, or a bulldog clip"),
+        ("Inks", "Black and five colours, one per chapter"),
+        ("Binding", "Wire or a clip, on the left edge"),
         ("Type", "Fraunces, Inter, JetBrains Mono, Bravura"),
     )
     spec_html = "".join(f'<div><span class="label">{esc(k)}</span><p>{esc(v)}</p></div>' for k, v in specs)
     body = f"""<main class="wrap prose">
   <p class="label">The paper edition</p>
   <h1>Print it</h1>
-  <p class="deck">Sixty-six pages, A4 portrait, five spot inks, fifteen millimetres of margin
-    and a thirty-four millimetre rail. The PDF is the book; this page is only how to get it onto paper.</p>
+  <p class="deck">{len(PAGES)} pages, A4 portrait. The PDF is the book; this page is only how to get it onto paper.</p>
   <div class="spec-strip">{spec_html}</div>
   <hr class="rule">
   <h2>Print without scaling</h2>
-  <p>Print at 100 % on A4, never “fit to page”. The margins are set for binding: the outer
-    margin is the binding edge on odd pages and the thumb edge on even ones. Printed in one
-    pass the five spot inks come out grey. Print on coloured stock, or keep the greys as a
-    proof.</p>
+  <p>Print at 100 % on A4, never “fit to page”. The margin is 15 mm on all sides, so the binding can be on the left
+    edge. The cover, the chapter pages and the ink band of each week run to the edge of the sheet. A desktop printer
+    leaves a white border there. A black and white print also works: the text does not depend on the colours.</p>
   <p class="row"><a class="btn" href="datum.pdf?v={V}">Download the PDF · A4</a>
      <a class="btn" href="reader.html">Or read it here</a></p>
 </main>"""

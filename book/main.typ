@@ -41,17 +41,14 @@
 
 #{
   let last = 0
-  let pn = 8
   for i in range(0, 52) {
     let w = all-weeks.at(i)
     if w.chapter != last {
       pagebreak()
-      chapter-opener(chapters.at(w.chapter - 1), folio: pn)
-      pn += 1
+      chapter-opener(chapters.at(w.chapter - 1))
       last = w.chapter
     }
     pagebreak()
-    week-page(w, page-number: pn)
-    pn += 1
+    week-page(w)
   }
 }

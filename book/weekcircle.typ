@@ -263,7 +263,6 @@
           + " ON THE CIRCLE",
       )
       v(1.8mm)
-      linebreak()
       text(
         font: sans,
         size: 7.6pt,
@@ -271,7 +270,6 @@
         [Root motion: ] + motion-summary(chords),
       )
       v(1.6mm)
-      linebreak()
       text(
         font: mono,
         size: 5.0pt,

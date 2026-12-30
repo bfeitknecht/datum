@@ -22,10 +22,21 @@
 
 // Per-chapter inks cycle through these.
 #let inks = (fluoro, cobalt, sun, mint, pink)
+// The same inks for text: dark enough to read on the paper (contrast 4.5 or more).
+#let text-inks = (
+  rgb("#C2350C"),
+  cobalt,
+  rgb("#85600A"),
+  rgb("#1F7556"),
+  rgb("#B02E66"),
+)
+#let chapter-ink(ch) = inks.at(calc.rem(ch - 1, inks.len()))
+#let chapter-text-ink(ch) = text-inks.at(calc.rem(ch - 1, inks.len()))
 
 // Type
-#let serif = "Fraunces"
-#let sans = "Inter"
+// Fraunces and Inter have no ♭ ♯ ∆ → ≈. JetBrains Mono supplies them.
+#let serif = ("Fraunces", "JetBrains Mono")
+#let sans = ("Inter", "JetBrains Mono")
 #let mono = "JetBrains Mono"
 
 // Page geometry: A4 portrait with an asymmetric grid.
