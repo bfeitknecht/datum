@@ -1,0 +1,15 @@
+# `just release` pushes the tag. The build and push steps are in the infra repository.
+name: Publish Image
+
+on:
+  push:
+    tags: ["v*"]
+  # Publish the current HEAD again, without a tag: gh workflow run publish-image.yaml
+  workflow_dispatch:
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+    uses: bfeitknecht/infra/.github/workflows/publish-image.yaml@16c7f22198bc29260f5335113e404d33bc5522f5 # main

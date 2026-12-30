@@ -1,0 +1,6 @@
+.git/
+.direnv/
+.venv/
+.ruff_cache/
+**/__pycache__/
+build/
